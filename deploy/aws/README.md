@@ -96,6 +96,16 @@ Telegram rejects one of them with a "409 conflict".
 | Deploy the latest code from GitHub `main` | `sudo bash /opt/kebsend/deploy/aws/update.sh` |
 | Change a setting | `nano /opt/kebsend/.env` then `pm2 restart all --update-env` |
 
-Unlike Render, pushing to GitHub does **not** redeploy by itself. Run the update command after a push.
+Unlike Render, pushing to GitHub does not redeploy by itself unless you turn on automatic deploys:
+
+**Automatic deploys (GitHub Actions).** `.github/workflows/deploy-aws.yml` runs `update.sh` on the server after every push to `main`. Turn it on once:
+1. In Lightsail, open the instance → **Connect** → download the default SSH key (`.pem`) for the region.
+2. On GitHub: repository **Settings → Secrets and variables → Actions → New repository secret**, and add:
+   - `LIGHTSAIL_HOST`: the instance's static IP
+   - `LIGHTSAIL_USER`: `ubuntu`
+   - `LIGHTSAIL_SSH_KEY`: the full contents of the `.pem` file
+3. Open the **Actions** tab → **Deploy to AWS Lightsail** → **Run workflow** to test it.
+
+Until the secrets are set, the workflow skips itself. You can always run the update command by hand instead.
 
 Optional backup: Lightsail instance → **Snapshots** → enable automatic snapshots (about $2/month for 40 GB).

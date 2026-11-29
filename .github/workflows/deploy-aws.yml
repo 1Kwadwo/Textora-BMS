@@ -1,0 +1,40 @@
+# Deploys main to the AWS Lightsail server after every push.
+# Needs three repository secrets (Settings > Secrets and variables > Actions):
+#   LIGHTSAIL_HOST     the server's static IP
+#   LIGHTSAIL_USER     the SSH user (usually "ubuntu")
+#   LIGHTSAIL_SSH_KEY  the private key that can log in as that user
+# Until they are set, the job is skipped instead of failing.
+name: Deploy to AWS Lightsail
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HAS_SECRETS: ${{ secrets.LIGHTSAIL_HOST != '' && secrets.LIGHTSAIL_SSH_KEY != '' }}
+    steps:
+      - name: Skip when the server secrets are not set
+        if: env.HAS_SECRETS != 'true'
+        run: echo "::notice::LIGHTSAIL_HOST / LIGHTSAIL_SSH_KEY not set, so nothing was deployed."
+
+      - name: Run update.sh on the server
+        if: env.HAS_SECRETS == 'true'
+        env:
+          HOST: ${{ secrets.LIGHTSAIL_HOST }}
+          USER_NAME: ${{ secrets.LIGHTSAIL_USER || 'ubuntu' }}
+          SSH_KEY: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -i ~/.ssh/deploy_key "$USER_NAME@$HOST" 'sudo bash /opt/kebsend/deploy/aws/update.sh'
