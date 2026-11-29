@@ -151,7 +151,8 @@ async function smsCustomer(user, message) {
 }
 
 // Approves or rejects a pending web request. Returns { ok, request, user, sms }.
-async function reviewSenderIdRequest(requestId, decision) {
+// buildMessage(firstName, request) can replace the default approval text.
+async function reviewSenderIdRequest(requestId, decision, { buildMessage } = {}) {
   const status = decision === 'approve' ? 'approved' : 'rejected'
   const current = await SenderIdRequestRepo.findById(requestId)
   if (!current) return { ok: false, reason: 'not_found' }
@@ -170,7 +171,7 @@ async function reviewSenderIdRequest(requestId, decision) {
   const user = await UserRepo.findById(request.userId)
   const firstName = user && user.name ? String(user.name).trim().split(/\s+/)[0] : ''
   const greeting = firstName ? `Hi ${firstName}, ` : ''
-  const message = status === 'approved'
+  const message = buildMessage ? buildMessage(firstName, request) : status === 'approved'
     ? `${greeting}your KebSEND sender ID "${request.senderId}" has been approved. You can now pick it when sending SMS from your dashboard or the API.`
     : `${greeting}your KebSEND sender ID "${request.senderId}" was not approved. You can request another name for free on your dashboard (3-11 letters or numbers).`
   const sms = await smsCustomer(user, message)
@@ -180,9 +181,16 @@ async function reviewSenderIdRequest(requestId, decision) {
 
 // Admin: create a sender ID for an account directly and approve it (texts the
 // customer). Links it to a paid fee that never became a request, if one exists.
-async function grantSenderId({ userId, senderId, purpose = 'Added by KebSEND admin' }) {
+// Sender IDs approved on the Telegram bot follow the bot's looser rules (they
+// can hold a hyphen, e.g. ACCI-BETHEL). Admins may carry those over to the web.
+function isValidBotSenderId(value) {
+  const v = String(value || '').trim()
+  return /^[A-Za-z0-9][A-Za-z0-9 .&_-]{1,10}$/.test(v) && /[A-Za-z]/.test(v)
+}
+
+async function grantSenderId({ userId, senderId, purpose = 'Added by KebSEND admin', fromBot = false, buildMessage } = {}) {
   const clean = String(senderId || '').trim().toUpperCase()
-  if (!isValidWebSenderId(clean)) return { ok: false, reason: 'invalid' }
+  if (!(fromBot ? isValidBotSenderId(clean) : isValidWebSenderId(clean))) return { ok: false, reason: 'invalid' }
 
   const txs = (await TransactionRepo.listByUser(userId, 50)).filter(t =>
     String(t.reference || '').startsWith(SENDER_ID_FEE_PREFIX) && t.status === 'success')
@@ -199,7 +207,7 @@ async function grantSenderId({ userId, senderId, purpose = 'Added by KebSEND adm
     paymentMethod: paidTx ? 'paystack' : 'admin',
     paymentReference: paidTx ? paidTx.reference : ''
   })
-  const review = await reviewSenderIdRequest(String(request._id || request.id), 'approve')
+  const review = await reviewSenderIdRequest(String(request._id || request.id), 'approve', { buildMessage })
   return { ...review, linkedPayment: paidTx ? paidTx.reference : null }
 }
 
@@ -247,6 +255,7 @@ module.exports = {
   genericSenderId,
   genericSenderAllowedEmails,
   isValidWebSenderId,
+  isValidBotSenderId,
   grantSenderId,
   SENDER_ID_FEE_PREFIX,
   parseFeePurpose,

@@ -208,5 +208,85 @@ async function sendVerificationEmail({ to, name, code }) {
   }
 }
 
-module.exports = { sendPasswordResetEmail, sendVerificationEmail }
+function escapeHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+}
+
+// Tells a customer moved from the Telegram bot to the website that their
+// sender ID now sits on their web account. Links always use the public domain.
+async function sendSenderIdOnboardedEmail({ to, name, senderId }) {
+  const site = 'https://kebsend.com'
+  const logoUrl = `${APP_URL}/kebsend-logo.png`
+  const firstName = escapeHtml(String(name || '').trim().split(/\s+/)[0] || 'there')
+  const sid = escapeHtml(String(senderId || '').toUpperCase())
+  const resend = getResendClient()
+  if (!resend) {
+    console.warn('[Email] RESEND_API_KEY is not set. Sender ID onboarding email not sent to', to)
+    return { ok: false, error: 'RESEND_API_KEY is not set' }
+  }
+  try {
+    const { data, error } = await resend.emails.send({
+      from: getFromEmail(),
+      to,
+      subject: `Your sender ID ${String(senderId || '').toUpperCase()} is now on your KebSEND web account`,
+      text:
+        `Hi ${String(name || '').trim().split(/\s+/)[0] || 'there'},\n\n` +
+        `Your sender ID ${String(senderId || '').toUpperCase()} has been onboarded successfully on the KebSEND website.\n\n` +
+        `Log in at ${site}, open Sender IDs, and you'll see it there, approved and ready to use. ` +
+        `You can now pick it when you send SMS from your dashboard or through the API.\n\n` +
+        `Thank you for using KebSEND.\nKebSEND Team`,
+      html: `
+        <!DOCTYPE html>
+        <html lang="en">
+        <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sender ID onboarded - KebSEND</title></head>
+        <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; margin: 0; padding: 40px 16px;">
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 520px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0;">
+            <tr>
+              <td style="padding: 36px 36px 20px 36px; text-align: center;">
+                <img src="${logoUrl}" alt="KebSEND" width="60" height="60" style="display: block; margin: 0 auto 14px auto; border-radius: 14px; border: 0;" />
+                <h1 style="color: #0f172a; margin: 0; font-size: 22px; font-weight: 700;">KebSEND</h1>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 8px 36px 36px 36px;">
+                <h2 style="color: #0f172a; margin: 0 0 12px 0; font-size: 19px; font-weight: 700;">Your sender ID is on the website</h2>
+                <p style="color: #475569; margin: 0 0 16px 0; font-size: 15px; line-height: 1.6;">Hi ${firstName},</p>
+                <p style="color: #475569; margin: 0 0 20px 0; font-size: 15px; line-height: 1.6;">
+                  Your sender ID has been onboarded successfully on the KebSEND website.
+                </p>
+                <div style="text-align: center; margin: 0 0 20px 0;">
+                  <span style="display: inline-block; font-family: 'SFMono-Regular', Menlo, Consolas, monospace; font-size: 20px; font-weight: 700; color: #0f172a; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 22px; letter-spacing: 1px;">${sid}</span>
+                </div>
+                <p style="color: #475569; margin: 0 0 28px 0; font-size: 15px; line-height: 1.6;">
+                  Log in and open <strong>Sender IDs</strong> to see it, approved and ready to use. You can now pick it when you send SMS from your dashboard or through the API.
+                </p>
+                <div style="text-align: center; margin: 0 0 8px 0;">
+                  <a href="${site}" style="display: inline-block; background: #0284c7; color: #ffffff; padding: 14px 32px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 15px;">Go to kebsend.com</a>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td style="background-color: #f8fafc; padding: 22px 36px; border-top: 1px solid #e2e8f0; text-align: center;">
+                <p style="color: #64748b; margin: 0 0 4px 0; font-size: 12px; font-weight: 600;">KebSEND Technologies</p>
+                <p style="color: #94a3b8; margin: 0; font-size: 12px;">Bulk SMS for Ghana · Accra, Ghana</p>
+              </td>
+            </tr>
+          </table>
+        </body>
+        </html>
+      `
+    })
+    if (error) {
+      console.error('[Email] Resend error:', error)
+      return { ok: false, error: error.message || String(error) }
+    }
+    console.log('[Email] Sender ID onboarding email sent to', to, '| id:', data?.id)
+    return { ok: true, data }
+  } catch (err) {
+    console.error('[Email] Send failed:', err.message)
+    return { ok: false, error: err.message }
+  }
+}
+
+module.exports = { sendPasswordResetEmail, sendVerificationEmail, sendSenderIdOnboardedEmail }
 
