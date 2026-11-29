@@ -521,6 +521,92 @@ ${ctx.chat.id}`
     }
   })
 
+  // Admin: move a customer's Telegram-bot sender ID onto their web account,
+  // then SMS + email them that it's onboarded. Previews first; add "confirm" to apply.
+  // /onboardsid <email or phone> <SENDERID> [confirm]
+  bot.command(['onboardsid', 'movesid'], async (ctx) => {
+    if (!isDeveloperApprovalContext(ctx)) {
+      return ctx.reply('Only the KebSEND admin can add sender IDs.')
+    }
+    let parts = ctx.message.text.split(/\s+/).slice(1)
+    const confirm = parts.length > 0 && parts[parts.length - 1].toLowerCase() === 'confirm'
+    if (confirm) parts = parts.slice(0, -1)
+    if (parts.length < 2) {
+      return ctx.reply('Usage: /onboardsid <email or phone> <SENDERID> [confirm]\nExample: /onboardsid kofi@gmail.com ACCI-BETHEL\nRun it once to preview, then again with "confirm" at the end.')
+    }
+    const senderId = parts[parts.length - 1].toUpperCase()
+    const who = parts.slice(0, -1).join(' ')
+    try {
+      const { UserRepo, grantSenderId, isValidBotSenderId, escapeTelegramHtml: e } = await loadWebSenderIdTools()
+      if (!isValidBotSenderId(senderId)) {
+        return ctx.reply(`"${senderId}" isn't a valid sender ID (3 to 11 characters, letters, numbers or a hyphen).`)
+      }
+      const users = await UserRepo.searchByNameOrEmail(who, 2)
+      if (users.length === 0) return ctx.reply(`No web account matches "${who}". They need to sign up on kebsend.com first.`)
+      if (users.length > 1) return ctx.reply(`More than one account matches "${who}". Use their full email address.`)
+      const user = users[0]
+      if ((user.senderIds || []).map(s => String(s).toUpperCase()).includes(senderId)) {
+        return ctx.reply(`${user.name} already has ${senderId} on the website.`)
+      }
+
+      // Where the ID lives on the Telegram bot side (for the admin to check).
+      let botOwners = []
+      try {
+        const { mongoose } = require('../web/src/db')
+        const esc = senderId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        botOwners = await mongoose.connection.db.collection('bot_sender_ids')
+          .find({ senderIds: { $regex: `^${esc}$`, $options: 'i' } }).toArray()
+      } catch (err) {
+        console.warn('[onboardsid] bot lookup failed', err.message)
+      }
+      const botLine = botOwners.length
+        ? `Approved on the bot for Telegram user ${botOwners.map(d => e(String(d.userId))).join(', ')}`
+        : 'Not found on the bot side'
+
+      if (!confirm) {
+        return ctx.reply(
+          `🔎 <b>Preview: move sender ID to website</b>\n\n` +
+          `• <b>Sender ID:</b> <code>${e(senderId)}</code>\n` +
+          `• <b>Bot:</b> ${botLine}\n` +
+          `• <b>Web account:</b> ${e(user.name)} (${e(user.email)})\n` +
+          `• <b>Phone:</b> ${e(user.phone || 'none')}\n\n` +
+          `This adds ${e(senderId)} to the account (free) and sends them an SMS and an email saying it has been onboarded.\n` +
+          `To go ahead, send:\n<code>/onboardsid ${e(user.email)} ${e(senderId)} confirm</code>`,
+          { parse_mode: 'HTML' }
+        )
+      }
+
+      const r = await grantSenderId({
+        userId: String(user._id || user.id),
+        senderId,
+        purpose: 'Moved from the Telegram bot',
+        fromBot: true,
+        buildMessage: (firstName, request) =>
+          `${firstName ? `Hi ${firstName}, ` : ''}your sender ID "${request.senderId}" has been onboarded successfully on the KebSEND website. Log in at kebsend.com and open Sender IDs to start using it.`
+      })
+      if (!r.ok) return ctx.reply(`Could not add sender ID (${r.reason}).`)
+
+      const { sendSenderIdOnboardedEmail } = require('../web/src/services/email')
+      const mail = user.email
+        ? await sendSenderIdOnboardedEmail({ to: user.email, name: user.name, senderId: r.request.senderId })
+        : { ok: false, error: 'no email on account' }
+
+      const smsLine = r.sms.ok ? `📲 SMS sent to ${e(r.sms.phone)}` : `⚠️ SMS not sent (${e(r.sms.reason)})`
+      const mailLine = mail.ok ? `📧 Email sent to ${e(user.email)}` : `⚠️ Email not sent (${e(mail.error)})`
+      return ctx.reply(
+        `✅ <b>Sender ID onboarded on the website</b>\n\n` +
+        `• <b>Sender ID:</b> <code>${e(r.request.senderId)}</code>\n` +
+        `• <b>Account:</b> ${e(user.name)} (${e(user.email)})\n` +
+        `• ${smsLine}\n` +
+        `• ${mailLine}`,
+        { parse_mode: 'HTML' }
+      )
+    } catch (err) {
+      console.error('[onboardsid Error]', err)
+      return ctx.reply(`Could not onboard sender ID: ${err.message}`)
+    }
+  })
+
   // Admin: remove the shared generic sender ID (TXTORA) from every web account
   // except the allowed emails. "/removetxtora" previews, "/removetxtora confirm" applies.
   bot.command('removetxtora', async (ctx) => {

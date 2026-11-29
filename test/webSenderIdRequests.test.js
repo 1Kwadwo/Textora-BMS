@@ -166,3 +166,27 @@ test('rejecting tells the customer they can request another name for free', asyn
   assert.strictEqual(r.request.status, 'rejected')
   assert.strictEqual(r.sms.ok, true)
 })
+
+test('admin can carry a bot sender ID with a hyphen over to a web account with a custom notice', async () => {
+  const { isValidWebSenderId, isValidBotSenderId, grantSenderId } = require('../web/src/services/senderIdRequests')
+  assert.strictEqual(isValidWebSenderId('ACCI-BETHEL'), false)
+  assert.strictEqual(isValidBotSenderId('ACCI-BETHEL'), true)
+  assert.strictEqual(isValidBotSenderId('12-34'), false)
+  assert.strictEqual(isValidBotSenderId('TOOLONGSENDER'), false)
+
+  const user = await makeUser()
+  const userId = String(user._id)
+  const blocked = await grantSenderId({ userId, senderId: 'acci-bethel' })
+  assert.strictEqual(blocked.ok, false)
+
+  let notice = ''
+  const r = await grantSenderId({
+    userId, senderId: 'acci-bethel', fromBot: true,
+    buildMessage: (firstName, request) => { notice = `Hi ${firstName}, ${request.senderId} onboarded`; return notice }
+  })
+  assert.strictEqual(r.ok, true)
+  assert.strictEqual(r.request.senderId, 'ACCI-BETHEL')
+  assert.strictEqual(notice, 'Hi Citizen, ACCI-BETHEL onboarded')
+  const fresh = await UserRepo.findById(userId)
+  assert.ok(fresh.senderIds.includes('ACCI-BETHEL'))
+})
