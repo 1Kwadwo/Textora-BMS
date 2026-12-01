@@ -1,3 +1,5 @@
+const { safeToRetryOnV1 } = require('../../web/src/services/sms')
+
 function createArkeselService({ axios, apiKey, genericSenderId }) {
 
   async function sendSMS(number, message, senderId = genericSenderId) {
@@ -41,6 +43,13 @@ function createArkeselService({ axios, apiKey, genericSenderId }) {
 
     } catch (err) {
       console.log('SMS v2 ERROR:', err.response?.data || err.message)
+
+      // Only fall back to v1 when v2 surely did not take the message. After a
+      // timeout or a server error Arkesel may already have sent it, and a v1
+      // retry would send (and charge) the same SMS twice.
+      if (!safeToRetryOnV1(err)) {
+        return err.response?.data || { code: 'failed', message: err.message }
+      }
 
       // 2. Fallback: Arkesel v1 GET API
       try {
