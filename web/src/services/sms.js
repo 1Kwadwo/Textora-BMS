@@ -49,6 +49,18 @@ function calculateSMSUnits(message) {
   }
 }
 
+// True only when an Arkesel v2 error means the message was certainly not
+// accepted, so sending it through v1 cannot make a duplicate: v2 could not be
+// reached at all, or it answered with a 4xx rejection. A timeout, a dropped
+// connection or a 5xx can come after Arkesel already sent the SMS.
+const NOT_SENT_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'CERT_HAS_EXPIRED'])
+function safeToRetryOnV1(err) {
+  if (!err) return false
+  const status = err.response?.status
+  if (status) return status >= 400 && status < 500
+  return NOT_SENT_CODES.has(err.code)
+}
+
 async function sendSMS({ to, message, senderId = 'TXTORA' }) {
   const apiKey = process.env.ARKESEL_API_KEY
   const recipients = Array.isArray(to) ? to.map(normalizeNumber) : [normalizeNumber(to)]
@@ -89,7 +101,14 @@ async function sendSMS({ to, message, senderId = 'TXTORA' }) {
 
     return response.data
   } catch (err) {
-    // If v2 fails or returns provider error, fallback to Arkesel v1 API
+    // Only try the old v1 API when v2 surely did not take the message. A
+    // timeout or a server error can come after Arkesel already sent it, and a
+    // v1 retry then sends the same SMS twice and is charged twice.
+    if (!safeToRetryOnV1(err)) {
+      const providerError = err.response?.data || { message: err.message }
+      console.error('[ARKESEL GATEWAY ERROR v2, not retried]', providerError)
+      throw new Error(providerError.message || JSON.stringify(providerError))
+    }
     try {
       const v1Response = await axios.get('https://sms.arkesel.com/sms/api', {
         params: {
@@ -116,5 +135,6 @@ module.exports = {
   normalizeNumber,
   toCanonicalGhanaPhone,
   calculateSMSUnits,
-  sendSMS
+  sendSMS,
+  safeToRetryOnV1
 }

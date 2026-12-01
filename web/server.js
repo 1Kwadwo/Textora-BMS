@@ -18,6 +18,8 @@ const emailWallet = require('./src/email/wallet')
 const emailEngine = require('./src/email/engine')
 const { keyHasScope } = require('./src/models')
 const payg = require('./src/payg')
+const otpGuard = require('./src/services/otpGuard')
+const { codeFor } = otpGuard
 
 // A phone number can sit on one account only. Checks the number against every
 // other account (in any stored format) before any code is sent to it.
@@ -40,31 +42,32 @@ async function checkPhoneAvailable(canonicalPhone, ownEmail) {
   return null
 }
 
-async function deliverVerificationCode({ email, name, phone, code }) {
-  const promises = []
-  promises.push(
-    sendVerificationEmail({ to: email, name, code }).catch(err => {
-      console.warn('[deliverVerificationCode] Email dispatch error:', err.message)
-      return { ok: false, error: err.message }
-    })
-  )
+// Sends the sign-up code by email and SMS. The SMS is paid from the platform's
+// own Arkesel credits, so it goes through otpGuard: at most one per phone per
+// minute and a few per hour. Both sends run in the background so the browser
+// gets its answer at once (a slow answer is what made people click again).
+// Returns { sms: 'sent' | 'skipped' | 'none', retryAfter }.
+function deliverVerificationCode({ email, name, phone, code }) {
+  sendVerificationEmail({ to: email, name, code }).catch(err => {
+    console.warn('[deliverVerificationCode] Email dispatch error:', err.message)
+  })
 
-  if (phone && isGhanaNumber(phone)) {
-    promises.push(
-      sendSMS({
-        to: phone,
-        senderId: 'TXTORA',
-        message: `Your KebSEND verification code is ${code}. Valid for 15 minutes. Welcome to KebSEND!`
-      }).then(r => {
-        console.log('[deliverVerificationCode] SMS OTP sent to', phone, '| res:', r?.status || 'ok')
-      }).catch(err => {
-        console.warn('[deliverVerificationCode] SMS OTP warning:', err.message)
-        return null
-      })
-    )
+  if (!phone || !isGhanaNumber(phone)) return { sms: 'none' }
+  const slot = otpGuard.takeSmsSlot(phone)
+  if (!slot.ok) {
+    console.log('[deliverVerificationCode] SMS skipped for', phone, '|', slot.reason, '| retry in', slot.retryAfter, 's')
+    return { sms: 'skipped', retryAfter: slot.retryAfter }
   }
-
-  await Promise.allSettled(promises)
+  sendSMS({
+    to: phone,
+    senderId: 'TXTORA',
+    message: `Your KebSEND verification code is ${code}. Valid for 15 minutes. Welcome to KebSEND!`
+  }).then(r => {
+    console.log('[deliverVerificationCode] SMS OTP sent to', phone, '| res:', r?.status || 'ok')
+  }).catch(err => {
+    console.warn('[deliverVerificationCode] SMS OTP warning:', err.message)
+  })
+  return { sms: 'sent' }
 }
 
 const PORT = Number(process.env.PORT || process.env.WEB_PORT || 4000)
@@ -413,6 +416,7 @@ const server = http.createServer(async (req, res) => {
   // --------------------------------------------------------------------------
 
   if (urlPath === '/api/auth/register' && req.method === 'POST') {
+    let signupEmail = ''
     try {
       const rl = rateLimit('register:' + clientIp(req), 10, 60 * 60 * 1000)
       if (!rl.ok) return json(429, { ok: false, message: 'Too many sign-up attempts. Please try again later.' })
@@ -432,6 +436,18 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
+      // A double-click or a retried request for the same email: the first one
+      // is already creating the account and sending the code.
+      if (!otpGuard.beginSignup(email)) {
+        return json(200, {
+          ok: true,
+          requiresVerification: true,
+          email: String(email).toLowerCase().trim(),
+          message: 'Your sign-up is being processed. Enter the 6-digit code we are sending to your email and phone.'
+        })
+      }
+      signupEmail = email
+
       const existing = await UserRepo.findByEmail(email)
       if (existing) {
         if (existing.isVerified) {
@@ -439,18 +455,22 @@ const server = http.createServer(async (req, res) => {
         }
         const phoneProblem = await checkPhoneAvailable(phone, email)
         if (phoneProblem) return json(409, { ok: false, message: phoneProblem })
-        // Account exists but was not yet verified: refresh credentials and send a new OTP code
-        const code = Math.floor(100000 + Math.random() * 900000).toString()
-        const expiry = new Date(Date.now() + 15 * 60 * 1000)
+        // Account exists but was not yet verified: refresh the details. Keep the
+        // code already sent while it is still valid, so a repeat sign-up does
+        // not cost another SMS or make the first code useless.
+        const samePhone = toCanonicalGhanaPhone(existing.phone || '') === (phone || null)
+        const { code, expiry, reused } = codeFor(samePhone ? existing : null)
         const passwordHash = await hashPassword(password)
         await UserRepo.updateUnverifiedUser(existing._id || existing.id, { name, phone, passwordHash, code, expiry })
-        await deliverVerificationCode({ email, name, phone, code })
+        const sent = deliverVerificationCode({ email, name, phone, code })
 
         return json(200, {
           ok: true,
           requiresVerification: true,
           email: existing.email,
-          message: 'Account pending verification. A fresh 6-digit code has been sent to your email and phone via SMS.'
+          message: sent.sms === 'skipped' && reused
+            ? 'Account pending verification. Use the 6-digit code we already sent to your email and phone.'
+            : 'Account pending verification. A 6-digit code has been sent to your email and phone via SMS.'
         })
       }
 
@@ -458,8 +478,7 @@ const server = http.createServer(async (req, res) => {
       if (phoneProblem) return json(409, { ok: false, message: phoneProblem })
 
       const passwordHash = await hashPassword(password)
-      const code = Math.floor(100000 + Math.random() * 900000).toString()
-      const expiry = new Date(Date.now() + 15 * 60 * 1000)
+      const { code, expiry } = codeFor(null)
 
       const user = await UserRepo.create({
         name,
@@ -472,7 +491,7 @@ const server = http.createServer(async (req, res) => {
         verificationCodeExpiry: expiry
       })
 
-      await deliverVerificationCode({ email, name, phone, code })
+      deliverVerificationCode({ email, name, phone, code })
 
       return json(200, {
         ok: true,
@@ -481,8 +500,13 @@ const server = http.createServer(async (req, res) => {
         message: 'Account created! Please enter the 6-digit verification code sent to your email and phone via SMS.'
       })
     } catch (err) {
+      if (err && err.code === 11000) {
+        return json(409, { ok: false, message: 'An account with this email or phone number already exists.' })
+      }
       console.error('[register error]', err)
       return json(500, { ok: false, message: 'Something went wrong creating your account.' })
+    } finally {
+      if (signupEmail) otpGuard.endSignup(signupEmail)
     }
   }
 
@@ -563,12 +587,21 @@ const server = http.createServer(async (req, res) => {
         return json(400, { ok: false, message: 'This account is already verified. Please sign in.' })
       }
 
-      const code = Math.floor(100000 + Math.random() * 900000).toString()
-      const expiry = new Date(Date.now() + 15 * 60 * 1000)
-      await UserRepo.setVerificationCode(user.email, code, expiry)
-      await deliverVerificationCode({ email: user.email, name: user.name, phone: user.phone, code })
+      // Ask the browser to wait instead of paying for an SMS the guard would skip.
+      const wait = user.phone ? otpGuard.smsWaitSeconds(user.phone) : 0
+      if (wait > 0) {
+        return json(429, {
+          ok: false,
+          retryAfter: wait,
+          message: `A code was sent a moment ago. Please check your SMS and email, or try again in ${wait > 90 ? Math.ceil(wait / 60) + ' minutes' : wait + ' seconds'}.`
+        })
+      }
 
-      return json(200, { ok: true, message: 'A new 6-digit verification code has been sent to your email and phone via SMS.' })
+      const { code, expiry } = codeFor(user)
+      await UserRepo.setVerificationCode(user.email, code, expiry)
+      deliverVerificationCode({ email: user.email, name: user.name, phone: user.phone, code })
+
+      return json(200, { ok: true, retryAfter: Math.round(otpGuard.SMS_COOLDOWN_MS / 1000), message: 'Your 6-digit verification code has been sent again to your email and phone via SMS.' })
     } catch (err) {
       console.error('[resend-code error]', err)
       return json(500, { ok: false, message: 'Failed to resend verification code.' })
@@ -596,20 +629,22 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (user.isVerified === false) {
-        let code = user.verificationCode
-        let expiry = user.verificationCodeExpiry
-        if (!code || !expiry || new Date(expiry) <= new Date()) {
-          code = Math.floor(100000 + Math.random() * 900000).toString()
-          expiry = new Date(Date.now() + 15 * 60 * 1000)
+        // Signing in to an unverified account only sends a code when the old
+        // one has run out. Otherwise the user is sent to enter the code they
+        // already have (and can press "Resend code" if it never came).
+        const { code, expiry, reused } = codeFor(user)
+        if (!reused) {
           await UserRepo.setVerificationCode(user.email, code, expiry)
+          deliverVerificationCode({ email: user.email, name: user.name, phone: user.phone, code })
         }
-        await deliverVerificationCode({ email: user.email, name: user.name, phone: user.phone, code })
 
         return json(403, {
           ok: false,
           requiresVerification: true,
           email: user.email,
-          message: 'Please verify your account to continue. A 6-digit code has been sent to your email and phone via SMS.'
+          message: reused
+            ? 'Please verify your account to continue. Enter the 6-digit code we sent to your email and phone, or press "Resend code".'
+            : 'Please verify your account to continue. A 6-digit code has been sent to your email and phone via SMS.'
         })
       }
 

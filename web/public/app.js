@@ -324,6 +324,45 @@ function initMobileNavMenu() {
 /* --------------------------------------------------------------------------
    3. AUTH FORMS (LOGIN & REGISTER)
    -------------------------------------------------------------------------- */
+// Locks a form's submit button while its request runs, so a double-click or an
+// impatient second tap cannot send the request (and a paid SMS code) twice.
+function lockSubmit(form, busyText) {
+  const btn = form.querySelector('button[type="submit"]');
+  if (!btn || btn.disabled) return null;
+  const original = btn.textContent;
+  btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
+  btn.textContent = busyText;
+  return () => {
+    btn.disabled = false;
+    btn.removeAttribute('aria-busy');
+    btn.textContent = original;
+  };
+}
+
+// Keeps "Resend code" off for a number of seconds, with a visible countdown.
+let resendTimer = null;
+function startResendCooldown(seconds) {
+  const btn = document.getElementById('btn-resend-verification');
+  if (!btn) return;
+  clearInterval(resendTimer);
+  let left = Math.max(1, Math.round(seconds));
+  btn.disabled = true;
+  btn.classList.add('opacity-50', 'cursor-not-allowed');
+  const tick = () => {
+    if (left <= 0) {
+      clearInterval(resendTimer);
+      btn.disabled = false;
+      btn.classList.remove('opacity-50', 'cursor-not-allowed');
+      btn.textContent = 'Resend code';
+      return;
+    }
+    btn.textContent = `Resend code in ${left}s`;
+    left--;
+  };
+  tick();
+  resendTimer = setInterval(tick, 1000);
+}
 function initAuthForms() {
   const formLogin = document.getElementById('form-auth-login');
   const formRegister = document.getElementById('form-auth-register');
@@ -333,6 +372,8 @@ function initAuthForms() {
   if (formLogin) {
     formLogin.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const unlock = lockSubmit(formLogin, 'Signing in...');
+      if (!unlock) return;
       loginError.classList.add('hidden');
       const email = document.getElementById('auth-login-email').value.trim();
       const password = document.getElementById('auth-login-password').value;
@@ -348,6 +389,7 @@ function initAuthForms() {
           if (data.requiresVerification && data.email) {
             pendingVerificationEmail = data.email;
             navigate('verify');
+            startResendCooldown(60);
             const verifyMsg = document.getElementById('auth-verify-msg');
             if (verifyMsg) {
               verifyMsg.textContent = data.message || 'Please enter the 6-digit verification code sent to your email.';
@@ -369,6 +411,8 @@ function initAuthForms() {
       } catch (err) {
         loginError.textContent = 'Connection error: ' + err.message;
         loginError.classList.remove('hidden');
+      } finally {
+        unlock();
       }
     });
   }
@@ -376,6 +420,8 @@ function initAuthForms() {
   if (formRegister) {
     formRegister.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const unlock = lockSubmit(formRegister, 'Creating account...');
+      if (!unlock) return;
       regError.classList.add('hidden');
       const name = document.getElementById('auth-reg-name').value.trim();
       const email = document.getElementById('auth-reg-email').value.trim();
@@ -398,6 +444,7 @@ function initAuthForms() {
         if (data.requiresVerification && data.email) {
           pendingVerificationEmail = data.email;
           navigate('verify');
+          startResendCooldown(60);
           const verifyMsg = document.getElementById('auth-verify-msg');
           if (verifyMsg) {
             verifyMsg.textContent = data.message || 'We sent a 6-digit confirmation code to your email.';
@@ -415,6 +462,8 @@ function initAuthForms() {
       } catch (err) {
         regError.textContent = 'Connection error: ' + err.message;
         regError.classList.remove('hidden');
+      } finally {
+        unlock();
       }
     });
   }
@@ -609,8 +658,10 @@ function initAuthForms() {
         alert('Please enter your email first.');
         return;
       }
+      if (btnResend.disabled) return;
       btnResend.disabled = true;
       btnResend.textContent = 'Resending...';
+      let cooldown = 60;
       try {
         const res = await fetch('/api/auth/resend-code', {
           method: 'POST',
@@ -618,6 +669,8 @@ function initAuthForms() {
           body: JSON.stringify({ email })
         });
         const data = await res.json();
+        if (data.retryAfter) cooldown = data.retryAfter;
+        else if (!res.ok) cooldown = 5;
         if (verifyMsg) {
           verifyMsg.textContent = data.message || (res.ok ? 'Code resent!' : 'Failed to resend code');
           verifyMsg.classList.remove('hidden');
@@ -629,11 +682,9 @@ function initAuthForms() {
           verifyMsg.classList.remove('hidden');
           verifyMsg.className = 'rounded-xl border px-4 py-3 text-sm font-medium bg-rose-50 text-rose-700 border-rose-200';
         }
+        cooldown = 5;
       } finally {
-        setTimeout(() => {
-          btnResend.disabled = false;
-          btnResend.textContent = 'Resend code';
-        }, 4000);
+        startResendCooldown(cooldown);
       }
     });
   }
