@@ -852,7 +852,7 @@ function initDashboardWorkspace() {
       }
     });
 
-    const titles = { 'dash-overview': 'Overview', 'dash-sms-composer': 'Send SMS', 'dash-logs': 'Message history', 'dash-sender-ids': 'Sender IDs', 'dash-api-keys': 'API keys' };
+    const titles = { 'dash-overview': 'Overview', 'dash-sms-composer': 'Send SMS', 'dash-contacts': 'Contacts & groups', 'dash-scheduled': 'Scheduled messages', 'dash-occasions': 'Birthdays & anniversaries', 'dash-logs': 'Message history', 'dash-sender-ids': 'Sender IDs', 'dash-api-keys': 'API keys' };
     const titleEl = document.getElementById('dash-page-title');
     if (titleEl && titles[targetTab]) titleEl.textContent = titles[targetTab];
 
@@ -864,7 +864,20 @@ function initDashboardWorkspace() {
         tab.classList.add('hidden');
       }
     });
+    // Keep the chosen tab visible in the phone tab bar.
+    const mBtn = document.querySelector(`.mobile-dash-tab-btn[data-dash-tab="${targetTab}"]`);
+    if (mBtn && mBtn.scrollIntoView && window.innerWidth < 768) mBtn.scrollIntoView({ block: 'nearest', inline: 'center' });
+    document.dispatchEvent(new CustomEvent('kebsend:tab', { detail: { tab: targetTab } }));
   }
+  window.switchDashTab = (tab) => { switchDashTab(tab); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  // Buttons added later (or inside rendered lists) that jump to a tab.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.ks-go-tab');
+    if (!b) return;
+    e.preventDefault();
+    window.switchDashTab(b.getAttribute('data-go-tab'));
+  });
 
   navItems.forEach(item => {
     item.addEventListener('click', () => {
@@ -1040,14 +1053,26 @@ function initDashboardWorkspace() {
     return { valid, dups, invalid };
   }
 
+  // Groups ticked in the composer (kept by audience.js).
+  function composerGroups() {
+    return window.KebAudience ? window.KebAudience.composerSelection() : { ids: [], count: 0 };
+  }
+  // A {name} message is counted with a typical Ghanaian name in place of the token.
+  function sampleText(msg) {
+    return String(msg || '').replace(/\{\s*(name)\s*\}/gi, 'Abena Mensah').replace(/\{\s*first_?name\s*\}/gi, 'Abena');
+  }
+  function smsParts(msg) {
+    const t = sampleText(msg);
+    if (!t) return 0;
+    const uni = /[^\u0000-\u007F]/.test(t);
+    return uni ? (t.length <= 70 ? 1 : Math.ceil(t.length / 67)) : (t.length <= 160 ? 1 : Math.ceil(t.length / 153));
+  }
   // Credits the composer's send will use (Ghana numbers; the server has the final say).
   function composerCredits() {
     const { valid } = parseAndValidateContacts(recipientsInput ? recipientsInput.value : '');
     const msg = messageInput ? messageInput.value : '';
     if (!msg) return 0;
-    const uni = /[^\u0000-\u007F]/.test(msg);
-    const parts = uni ? (msg.length <= 70 ? 1 : Math.ceil(msg.length / 67)) : (msg.length <= 160 ? 1 : Math.ceil(msg.length / 153));
-    return valid.length * parts;
+    return (valid.length + composerGroups().count) * smsParts(msg);
   }
 
   // Update Composer Live Metrics
@@ -1064,14 +1089,13 @@ function initDashboardWorkspace() {
     // GSM-7 vs Unicode check
     const isUnicode = /[^\u0000-\u007F]/.test(rawMsg);
     const msgLen = rawMsg.length;
-    let parts = 0;
-
-    if (msgLen > 0) {
-      if (!isUnicode) {
-        parts = msgLen <= 160 ? 1 : Math.ceil(msgLen / 153);
-      } else {
-        parts = msgLen <= 70 ? 1 : Math.ceil(msgLen / 67);
-      }
+    const parts = smsParts(rawMsg);
+    const grp = composerGroups();
+    const people = valid.length + grp.count;
+    const totalEl = document.getElementById('composer-audience-total');
+    if (totalEl) {
+      totalEl.classList.toggle('hidden', grp.ids.length === 0);
+      totalEl.innerHTML = `<span class="font-semibold text-navy-900 dark:text-white">${people.toLocaleString()} ${people === 1 ? 'person' : 'people'}</span> in total: ${grp.count.toLocaleString()} from ${grp.ids.length} group${grp.ids.length === 1 ? '' : 's'}${valid.length ? ` + ${valid.length.toLocaleString()} other number${valid.length === 1 ? '' : 's'}` : ''}. Anyone in two places gets it once.`;
     }
 
     if (dashCharCounter) {
@@ -1079,14 +1103,17 @@ function initDashboardWorkspace() {
       dashCharCounter.textContent = `${msgLen} chars | ${parts} part${parts === 1 ? '' : 's'} (${typeLabel})`;
     }
 
-    const totalCredits = (valid.length || 0) * (parts || (msgLen > 0 ? 1 : 0));
+    const totalCredits = people * (parts || (msgLen > 0 ? 1 : 0));
     if (dashSmsTotalCost) {
       dashSmsTotalCost.textContent = `${totalCredits.toLocaleString()} Credits`;
     }
     const rateEl = document.getElementById('dash-sms-charge-rate');
     if (rateEl) {
       const short = currentUser ? totalCredits - Number(currentUser.balance || 0) : 0;
-      rateEl.innerHTML = short > 0
+      const later = window.KebAudience && window.KebAudience.composerWhen() === 'later';
+      rateEl.innerHTML = later
+        ? (short > 0 ? `<span class="font-semibold text-ember-700 dark:text-ember-300">Top up ${Math.ceil(short).toLocaleString()} credits before it sends.</span><br>Taken when it sends.` : 'Taken when it sends, not now')
+        : short > 0
         ? `<span class="font-semibold text-ember-700 dark:text-ember-300">${Math.ceil(short).toLocaleString()} more than your balance.</span><br>You can pay for just this send.`
         : '1 credit per part, per person';
     }
@@ -1098,6 +1125,8 @@ function initDashboardWorkspace() {
   if (messageInput) {
     messageInput.addEventListener('input', updateComposerMetrics);
   }
+  document.addEventListener('kebsend:composer', updateComposerMetrics);
+  window.updateComposerMetrics = updateComposerMetrics;
 
   // Drag and Drop & File Upload handling
   if (contactDropzone && contactFileInput) {
@@ -1186,9 +1215,10 @@ function initDashboardWorkspace() {
       }
 
       const { valid } = parseAndValidateContacts(rawRecipients);
+      const grp = composerGroups();
 
-      if (valid.length === 0) {
-        alert('Please enter or upload at least one valid phone recipient.');
+      if (valid.length === 0 && grp.ids.length === 0) {
+        alert('Pick a group, or enter or upload at least one valid phone number.');
         return;
       }
       if (!message) {
@@ -1196,14 +1226,26 @@ function initDashboardWorkspace() {
         return;
       }
 
+      // Schedule for later instead of sending now.
+      if (window.KebAudience && window.KebAudience.composerWhen() === 'later') {
+        const done = await window.KebAudience.scheduleFromComposer({ to: valid.join(', '), groupIds: grp.ids, message, senderId, button: btnSendSms, output: outputEl });
+        if (done) {
+          if (recipientsInput) recipientsInput.value = '';
+          if (messageInput) messageInput.value = '';
+          updateComposerMetrics();
+        }
+        return;
+      }
+      const people = valid.length + grp.count;
+
       const costText = (document.getElementById('dash-sms-total-cost') || {}).textContent || '';
       // Short of credits? Skip this prompt: the pay-as-you-go box that follows shows the price.
       const shortOfCredits = currentUser && composerCredits() > Number(currentUser.balance || 0);
-      if (!shortOfCredits && !confirm(`Send this message to ${valid.length} ${valid.length === 1 ? 'person' : 'people'} from ${senderId}?${costText ? `\n\nCost: ${costText}` : ''}`)) return;
+      if (!shortOfCredits && !confirm(`Send this message to ${grp.ids.length ? 'about ' : ''}${people} ${people === 1 ? 'person' : 'people'} from ${senderId}?${costText ? `\n\nCost: ${grp.ids.length ? 'about ' : ''}${costText}` : ''}`)) return;
 
       const originalBtnText = btnSendSms.textContent;
       btnSendSms.disabled = true;
-      btnSendSms.textContent = `Sending to ${valid.length} ${valid.length === 1 ? 'person' : 'people'}...`;
+      btnSendSms.textContent = `Sending to ${people} ${people === 1 ? 'person' : 'people'}...`;
       if (outputEl) outputEl.textContent = 'Sending your messages...';
 
       try {
@@ -1213,15 +1255,15 @@ function initDashboardWorkspace() {
             'Authorization': `Bearer ${currentAuthToken}`,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ to: valid.join(', '), message, senderId })
+          body: JSON.stringify({ to: valid.join(', '), groupIds: grp.ids, message, senderId })
         });
         const data = await res.json();
-        if (outputEl) outputEl.textContent = JSON.stringify(data, null, 2);
+        if (outputEl) outputEl.textContent = JSON.stringify(data.ok ? { ok: true, message: data.message, units_debited: data.units_debited, remaining_balance: data.remaining_balance } : data, null, 2);
         if (data.ok) {
           loadDashboardData();
         } else if (data.payg && window.KebPayg) {
           // Not enough credits: pay for just this send.
-          const payload = { to: valid.join(', '), message, senderId };
+          const payload = { to: valid.join(', '), groupIds: grp.ids, message, senderId };
           KebPayg.open({
             quote: data.payg,
             token: () => currentAuthToken,
@@ -1535,9 +1577,9 @@ async function loadDashboardData() {
         logsBody.innerHTML = data.logs.map(log => `
           <tr class="hover:bg-cream-50 dark:hover:bg-white/5">
             <td>${new Date(log.createdAt).toLocaleString()}</td>
-            <td>${Array.isArray(log.recipients) ? log.recipients.join(', ') : log.recipients}</td>
+            <td class="whitespace-nowrap">${recipientsCell(log.recipients)}</td>
             <td class="font-semibold">${escapeHtml(log.senderId || 'TXTORA')}</td>
-            <td class="max-w-xs truncate">${escapeHtml(log.message)}</td>
+            <td class="max-w-xs truncate">${sourceTag(log.source)}${escapeHtml(log.message)}</td>
             <td class="font-semibold tabular-nums">-${log.unitsDebited}</td>
             <td><span class="ks-pill-ok">${escapeHtml(sentLabel(log.status))}</span></td>
           </tr>
@@ -1593,7 +1635,17 @@ const SMS_RATE_GHS = 0.05;
 
 function sentLabel(status) {
   const s = String(status || '').toLowerCase();
+  if (s === 'partial') return 'Partly sent';
   return (!s || s === 'success' || s === 'sent') ? 'Sent' : status;
+}
+const SOURCE_LABELS = { schedule: 'Scheduled', birthday: 'Birthday wish', anniversary: 'Anniversary wish' };
+function sourceTag(source) {
+  const label = SOURCE_LABELS[source];
+  return label ? `<span class="mr-1.5 rounded border px-1 py-px text-[11px] font-semibold text-ink dark:text-slate-400" style="border-color:var(--ks-border)">${label}</span>` : '';
+}
+function recipientsCell(list) {
+  const arr = Array.isArray(list) ? list : [list];
+  return arr.length > 3 ? `${arr.slice(0, 2).join(', ')} <span class="text-ink dark:text-slate-400">+${(arr.length - 2).toLocaleString()} more</span>` : arr.join(', ');
 }
 
 function dashDaySeries(days) {
@@ -1686,7 +1738,7 @@ function renderOverviewRecent(logs) {
     const n = Array.isArray(l.recipients) ? l.recipients.length : 1;
     const when = new Date(l.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     return `<tr>
-      <td class="max-w-[320px]"><div class="truncate font-medium">${escapeHtml(l.message || '')}</div></td>
+      <td class="max-w-[320px]"><div class="truncate font-medium">${sourceTag(l.source)}${escapeHtml(l.message || '')}</div></td>
       <td class="font-mono text-[12.5px]">${escapeHtml(l.senderId || 'TXTORA')}</td>
       <td class="text-right tabular-nums">${n.toLocaleString('en-US')}</td>
       <td class="text-right tabular-nums">${Number(l.unitsDebited || 0).toLocaleString('en-US')}</td>
@@ -2037,7 +2089,8 @@ function initComposerPreview() {
   const placeholder = 'Your message will appear here.';
   const update = () => {
     const text = messageInput.value.trim();
-    previewText.textContent = text || placeholder;
+    // Show a {name} message the way one person will see it.
+    previewText.textContent = text ? text.replace(/\{\s*name\s*\}/gi, 'Abena Mensah').replace(/\{\s*first_?name\s*\}/gi, 'Abena') : placeholder;
     previewText.classList.toggle('text-ink', !text);
     if (previewSender && senderSelect) previewSender.textContent = senderSelect.value || 'Your sender ID';
   };

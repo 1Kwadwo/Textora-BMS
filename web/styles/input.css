@@ -145,7 +145,20 @@
   .ks-pill-ok { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300; }
   .ks-pill-ok::before { content: ''; @apply h-1.5 w-1.5 rounded-full bg-current; }
   .ks-pill-wait { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-gold-50 px-2 py-0.5 text-xs font-semibold text-gold-700 dark:bg-gold-500/10 dark:text-gold-300; }
+  .ks-pill-muted { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-navy-100 px-2 py-0.5 text-xs font-semibold text-navy-600 dark:bg-white/5 dark:text-slate-400; }
+  .ks-pill-muted::before { content: ''; @apply h-1.5 w-1.5 rounded-full bg-current; }
   .ks-pill-bad { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700 dark:bg-red-500/10 dark:text-red-300; }
+  /* Contact groups, schedules, birthdays */
+  .ks-token { @apply rounded-md border px-1.5 py-0.5 font-mono text-[12px] font-semibold text-navy-900 transition hover:border-ember-400 dark:text-white; border-color: var(--ks-border); background: var(--ks-subtle); }
+  .ks-toggle { --tglbg: #fff; @apply border-navy-300 bg-navy-300 dark:border-white/20 dark:bg-white/20; }
+  [data-theme="dark"] .ks-toggle { --tglbg: #0B0B0D; }
+  .ks-toggle:checked { @apply border-ember-500 bg-ember-500; }
+  .ks-check-row { @apply flex cursor-pointer items-center gap-3 border-b px-3.5 py-2.5 text-sm text-navy-900 transition last:border-b-0 hover:bg-navy-50 dark:text-slate-200 dark:hover:bg-white/5; border-color: var(--ks-border); }
+  .ks-check-row input { @apply checkbox checkbox-sm rounded-[5px]; }
+  .ks-check-row input:checked { @apply border-ember-500 bg-ember-500 text-white; --chkbg: #F25C05; --chkfg: #fff; }
+  .ks-group-row { @apply flex w-full items-center gap-3 border-b px-4 py-3 text-left transition hover:bg-navy-50 dark:hover:bg-white/5; border-color: var(--ks-border); }
+  .ks-group-row.active { @apply bg-navy-100 dark:bg-white/[0.07]; box-shadow: inset 2px 0 0 #F25C05; }
+  .ks-avatar { @apply grid h-8 w-8 shrink-0 place-items-center rounded-full bg-navy-100 text-[12px] font-semibold text-navy-700 dark:bg-white/10 dark:text-slate-200; }
   .ks-table { @apply w-full border-collapse text-sm; }
   .ks-table th { @apply border-b px-4 py-2.5 text-left text-xs font-medium text-ink dark:text-slate-400; border-color: var(--ks-border); background: var(--ks-subtle); }
   .ks-table td { @apply border-b px-4 py-3 align-middle text-navy-900 dark:text-slate-200; border-color: var(--ks-border); }
@@ -166,6 +179,9 @@
     color: var(--ks-muted);
   }
   .mobile-dash-tab-btn svg { @apply h-6 w-6; }
+  .ks-tabbar-scroll { scrollbar-width: none; }
+  .ks-tabbar-scroll::-webkit-scrollbar { display: none; }
+  .ks-tabbar-scroll .mobile-dash-tab-btn { min-width: 68px; }
   .mobile-dash-tab-btn.active { @apply text-navy-900 dark:text-white; }
 
   /* Phone mockup */

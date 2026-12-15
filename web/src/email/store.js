@@ -69,8 +69,9 @@ function sortDocs(list, sort) {
 }
 const clone = d => (d ? JSON.parse(JSON.stringify(d)) : d)
 
-function collection(name, prefix) {
-  const mongoName = 'email_' + name
+// mongoName overrides the Mongo collection name (default `email_<name>`), so
+// other modules (SMS contact groups, schedules) can reuse this store.
+function collection(name, prefix, { mongoName = 'email_' + name } = {}) {
   const useMongo = () => getMongoStatus() && mongoose.connection.db
   const col = () => mongoose.connection.db.collection(mongoName)
   const rows = () => {
@@ -183,4 +184,4 @@ async function ensureIndexes() {
   await db.payg.ensureIndexes([[{ reference: 1 }, { unique: true }], [{ userId: 1, createdAt: -1 }]])
 }
 
-module.exports = { db, ensureIndexes, newId, _matches: matches }
+module.exports = { db, ensureIndexes, newId, collection, _matches: matches }
