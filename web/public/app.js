@@ -47,7 +47,8 @@ function initTheme() {
   const iconSun = document.getElementById('theme-icon-sun');
   const iconMoon = document.getElementById('theme-icon-moon');
 
-  const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+  // No saved choice yet: follow the phone or computer's own light/dark setting.
+  const savedTheme = localStorage.getItem(THEME_KEY) || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   document.documentElement.setAttribute('data-theme', savedTheme);
   updateThemeIcons(savedTheme);
 
@@ -58,6 +59,7 @@ function initTheme() {
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem(THEME_KEY, next);
       updateThemeIcons(next);
+      if (typeof renderOverviewStats === 'function') renderOverviewStats();
     });
   }
 
@@ -151,6 +153,7 @@ function navigate(viewName, updateHash = true) {
   const mobileIconOpen = document.getElementById('mobile-menu-icon-open');
   const mobileIconClose = document.getElementById('mobile-menu-icon-close');
 
+  document.documentElement.classList.toggle('ks-in-dash', viewName === 'dashboard');
   if (mobileNavDropdown) mobileNavDropdown.classList.add('hidden');
   if (mobileIconOpen) mobileIconOpen.classList.remove('hidden');
   if (mobileIconClose) mobileIconClose.classList.add('hidden');
@@ -849,6 +852,10 @@ function initDashboardWorkspace() {
       }
     });
 
+    const titles = { 'dash-overview': 'Overview', 'dash-sms-composer': 'Send SMS', 'dash-logs': 'Message history', 'dash-sender-ids': 'Sender IDs', 'dash-api-keys': 'API keys' };
+    const titleEl = document.getElementById('dash-page-title');
+    if (titleEl && titles[targetTab]) titleEl.textContent = titles[targetTab];
+
     // Show selected workspace tab
     workspaceTabs.forEach(tab => {
       if (tab.id === targetTab) {
@@ -1392,7 +1399,7 @@ async function loadDashboardData() {
     const sideBal = document.getElementById('sidebar-balance');
     if (sideBal) sideBal.textContent = `${currentUser.balance.toFixed(2)} Credits`;
     const cardBal = document.getElementById('card-balance');
-    if (cardBal) cardBal.innerHTML = `${currentUser.balance.toFixed(2)} <span class="text-lg font-bold">Credits</span>`;
+    if (cardBal) cardBal.innerHTML = `${Number(currentUser.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span class="text-sm font-medium text-ink dark:text-slate-400">Credits</span>`;
     const composerBalEl = document.getElementById('dash-composer-balance-tag');
     if (composerBalEl) composerBalEl.textContent = `Balance: ${currentUser.balance.toFixed(2)} Credits`;
     const composerMsg = document.getElementById('dash-sms-message');
@@ -1415,10 +1422,10 @@ async function loadDashboardData() {
     const keysContainer = document.getElementById('dash-api-keys-list');
     if (keysContainer) {
       if (data.apiKeys.length === 0) {
-        keysContainer.innerHTML = '<div class="rounded-2xl bg-cream-100 px-4 py-6 text-center text-sm text-ink dark:bg-night-900 dark:text-slate-400">No API keys yet. Click <b>+ New API key</b> to create one.</div>';
+        keysContainer.innerHTML = '<div class="rounded-xl bg-cream-100 px-4 py-6 text-center text-sm text-ink dark:bg-night-900 dark:text-slate-400">No API keys yet. Click <b>+ New API key</b> to create one.</div>';
       } else {
         keysContainer.innerHTML = data.apiKeys.map(k => `
-          <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-cream-100 p-4 dark:bg-night-900">
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-cream-100 p-4 dark:bg-night-900">
             <div>
               <div class="font-bold text-navy-900 dark:text-white">${escapeHtml(k.name)}</div>
               <div class="mt-1 break-all font-mono text-xs text-blue-600 dark:text-blue-300">${k.key}</div>
@@ -1513,6 +1520,12 @@ async function loadDashboardData() {
       }
     }
 
+    // Overview: KPIs, chart, sender IDs, recent messages
+    dashStats = Array.isArray(data.stats) ? data.stats : [];
+    renderOverviewStats();
+    renderOverviewSenderIds(currentUser.senderIds || [], data.senderIdRequests || []);
+    renderOverviewRecent(data.logs || []);
+
     // Render Message Logs Table
     const logsBody = document.getElementById('dash-logs-table-body');
     if (logsBody) {
@@ -1525,8 +1538,8 @@ async function loadDashboardData() {
             <td>${Array.isArray(log.recipients) ? log.recipients.join(', ') : log.recipients}</td>
             <td class="font-semibold">${escapeHtml(log.senderId || 'TXTORA')}</td>
             <td class="max-w-xs truncate">${escapeHtml(log.message)}</td>
-            <td class="font-bold text-ember-600 dark:text-ember-400">-${log.unitsDebited}</td>
-            <td><span class="badge badge-success badge-sm font-semibold">${escapeHtml(log.status)}</span></td>
+            <td class="font-semibold tabular-nums">-${log.unitsDebited}</td>
+            <td><span class="ks-pill-ok">${escapeHtml(sentLabel(log.status))}</span></td>
           </tr>
         `).join('');
       }
@@ -1545,15 +1558,15 @@ async function loadDashboardData() {
       ];
 
       dashPlansGrid.innerHTML = plans.map(p => `
-        <div class="relative flex flex-col justify-between rounded-2xl border-2 p-4 ${p.popular ? 'border-ember-500 bg-ember-50/60 dark:bg-ember-500/10' : 'border-transparent bg-cream-100 dark:bg-night-900'}">
-        ${p.popular ? '<span class="absolute -top-2.5 left-3 rounded-full bg-ember-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Popular</span>' : ''}
+        <div class="relative flex flex-col justify-between rounded-xl border p-4 ${p.popular ? 'border-ember-500 ring-1 ring-ember-500' : ''}" style="${p.popular ? '' : 'border-color:var(--ks-border)'}">
+        ${p.popular ? '<span class="absolute -top-2.5 left-3 rounded-full bg-ember-500 px-2 py-0.5 text-[10px] font-semibold text-white dark:text-night-950 dark:bg-ember-400">Most picked</span>' : ''}
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-ink dark:text-slate-400">${p.tag}</div>
-            <div class="mt-0.5 text-xl font-black text-navy-900 dark:text-white">GH₵ ${p.priceGHS}</div>
-            <div class="mt-1 text-sm font-bold text-teal-600 dark:text-teal-400">${p.credits.toLocaleString()} credits</div>
+            <div class="text-[12.5px] font-medium text-ink dark:text-slate-400">${p.tag}</div>
+            <div class="mt-1 text-xl font-semibold tracking-tight text-navy-900 dark:text-white">GH₵ ${p.priceGHS.toLocaleString()}</div>
+            <div class="mt-0.5 text-[13px] text-ink dark:text-slate-400">${p.credits.toLocaleString()} credits</div>
           </div>
-          <button class="btn btn-sm btn-block mt-3 ${p.popular ? 'ks-btn-primary' : 'ks-btn-navy'} pay-dash-plan-btn" data-plan="${p.id}">
-            Buy Plan
+          <button class="btn btn-sm btn-block mt-3 ${p.popular ? 'ks-btn-primary' : 'ks-btn-ghost'} pay-dash-plan-btn" data-plan="${p.id}">
+            Buy
           </button>
         </div>
       `).join('');
@@ -1572,6 +1585,125 @@ async function loadDashboardData() {
 }
 
 /* --------------------------------------------------------------------------
+   DASHBOARD OVERVIEW (Graphite): KPIs, bar chart, sender IDs, recent messages
+   -------------------------------------------------------------------------- */
+let dashStats = [];
+let dashRange = 30;
+const SMS_RATE_GHS = 0.05;
+
+function sentLabel(status) {
+  const s = String(status || '').toLowerCase();
+  return (!s || s === 'success' || s === 'sent') ? 'Sent' : status;
+}
+
+function dashDaySeries(days) {
+  const byDate = new Map(dashStats.map(r => [r.date, r]));
+  const out = [];
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(today.getTime() - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    const r = byDate.get(key);
+    out.push({ date: d, recipients: r ? r.recipients : 0, units: r ? r.units : 0, sends: r ? r.sends : 0 });
+  }
+  return out;
+}
+
+function renderOverviewStats() {
+  const series = dashDaySeries(dashRange);
+  const fmt = n => Number(n).toLocaleString('en-US');
+  const sent = series.reduce((a, r) => a + r.recipients, 0);
+  const units = series.reduce((a, r) => a + r.units, 0);
+  const sends = series.reduce((a, r) => a + r.sends, 0);
+  const label = `Last ${dashRange} days`;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('kpi-sent', fmt(sent));
+  set('kpi-sent-sub', `${label} · ${fmt(sends)} ${sends === 1 ? 'send' : 'sends'}`);
+  set('kpi-units', fmt(units));
+  set('kpi-spend', `GH₵ ${(units * SMS_RATE_GHS).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+  set('dash-chart-sub', `SMS per day, last ${dashRange} days`);
+  document.querySelectorAll('#dash-overview .ks-seg button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.range) === dashRange)));
+
+  const box = document.getElementById('dash-chart');
+  if (!box) return;
+  const max = Math.max(...series.map(r => r.recipients), 0);
+  if (max === 0) {
+    box.innerHTML = '<div class="grid h-full place-items-center rounded-lg border border-dashed text-center text-sm text-ink dark:text-slate-400" style="border-color:var(--ks-border)"><div>No messages in this period yet.<br><button class="quick-nav-tab-inline mt-2 font-semibold text-ember-600 dark:text-ember-400">Send your first SMS →</button></div></div>';
+    const b = box.querySelector('.quick-nav-tab-inline');
+    if (b) b.addEventListener('click', () => { const t = document.querySelector('.sidebar-nav-item[data-dash-tab="dash-sms-composer"]'); if (t) t.click(); });
+    return;
+  }
+  const niceStep = v => { const p = Math.pow(10, Math.floor(Math.log10(v))); const m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
+  const step = niceStep(max / 4);
+  const top = Math.ceil(max / step) * step;
+  const W = 600, H = 180, n = series.length, gap = n > 45 ? 1 : 3, bw = W / n;
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const gridC = dark ? '#1F1F23' : '#EFEFF1';
+  const barC = dark ? '#FF7A1A' : '#F25C05';
+  let grid = '', labels = '', bars = '';
+  for (let v = 0; v <= top; v += step) {
+    const y = H - (v / top) * H;
+    grid += `<line x1="0" x2="${W}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${gridC}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    labels += `<div class="absolute left-0 -translate-y-1/2 text-[11px] text-ink dark:text-slate-500" style="top:${(y / H * 100).toFixed(2)}%">${v >= 1000 ? (v / 1000).toLocaleString('en-US') + 'k' : v}</div>`;
+  }
+  series.forEach((r, i) => {
+    const h = (r.recipients / top) * H;
+    const tip = `${r.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })}: ${r.recipients.toLocaleString('en-US')} SMS, ${r.units.toLocaleString('en-US')} credits`;
+    bars += `<rect class="ks-bar" x="${(i * bw + gap / 2).toFixed(2)}" y="${(H - h).toFixed(2)}" width="${Math.max(bw - gap, 1).toFixed(2)}" height="${Math.max(h, r.recipients ? 1 : 0).toFixed(2)}" rx="2" fill="${barC}"><title>${tip}</title></rect>`;
+  });
+  const ticks = [0, Math.floor((n - 1) / 2), n - 1].map(i => series[i].date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }));
+  box.innerHTML = `<div class="flex h-full gap-2"><div class="relative w-8 shrink-0" style="height:calc(100% - 22px)">${labels}</div><div class="flex min-w-0 flex-1 flex-col"><svg class="w-full flex-1" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="SMS sent per day, last ${dashRange} days. Highest day: ${max.toLocaleString('en-US')}.">${grid}${bars}</svg><div class="mt-1.5 flex justify-between text-[11px] text-ink dark:text-slate-500"><span>${ticks[0]}</span><span>${ticks[1]}</span><span>${ticks[2]}</span></div></div></div>`;
+}
+
+function renderOverviewSenderIds(approved, requests) {
+  const box = document.getElementById('dash-ov-sids');
+  if (!box) return;
+  const rows = [];
+  const seen = new Set();
+  approved.forEach(id => { seen.add(String(id).toUpperCase()); rows.push({ id, note: 'Ready to use', status: 'Approved', cls: 'ks-pill-ok' }); });
+  requests.filter(r => r.status === 'pending' && !seen.has(String(r.senderId).toUpperCase())).forEach(r => rows.push({ id: r.senderId, note: r.purpose || 'Waiting for review', status: 'In review', cls: 'ks-pill-wait' }));
+  if (rows.length === 0) {
+    box.innerHTML = '<div class="py-3 text-[13px] text-ink dark:text-slate-400">No sender ID yet. Messages go out as <b class="font-mono text-navy-900 dark:text-white">TXTORA</b> until yours is approved.</div>';
+    return;
+  }
+  box.innerHTML = rows.slice(0, 4).map(r => `
+    <div class="flex items-center gap-3 py-2.5" style="border-color:var(--ks-border)">
+      <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-ink" style="border-color:var(--ks-border);background:var(--ks-bg)"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg></span>
+      <div class="min-w-0 flex-1 leading-tight"><div class="truncate font-mono text-[13px] font-semibold text-navy-900 dark:text-white">${escapeHtml(r.id)}</div><div class="truncate text-xs text-ink dark:text-slate-400">${escapeHtml(r.note)}</div></div>
+      <span class="${r.cls}">${r.status}</span>
+    </div>`).join('');
+}
+
+function renderOverviewRecent(logs) {
+  const body = document.getElementById('dash-ov-recent');
+  if (!body) return;
+  if (!logs.length) {
+    body.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-ink dark:text-slate-400">No messages sent yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = logs.slice(0, 6).map(l => {
+    const n = Array.isArray(l.recipients) ? l.recipients.length : 1;
+    const when = new Date(l.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `<tr>
+      <td class="max-w-[320px]"><div class="truncate font-medium">${escapeHtml(l.message || '')}</div></td>
+      <td class="font-mono text-[12.5px]">${escapeHtml(l.senderId || 'TXTORA')}</td>
+      <td class="text-right tabular-nums">${n.toLocaleString('en-US')}</td>
+      <td class="text-right tabular-nums">${Number(l.unitsDebited || 0).toLocaleString('en-US')}</td>
+      <td class="whitespace-nowrap text-ink dark:text-slate-400">${when}</td>
+      <td><span class="ks-pill-ok">${escapeHtml(sentLabel(l.status))}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#dash-overview .ks-seg button');
+  if (!b) return;
+  dashRange = Number(b.dataset.range) || 30;
+  renderOverviewStats();
+});
+
+/* --------------------------------------------------------------------------
    5. PAYSTACK TOP-UP MODAL & TRANSACTION HANDLER
    -------------------------------------------------------------------------- */
 function renderTopupModal() {
@@ -1588,7 +1720,7 @@ function renderTopupModal() {
   ];
 
   container.innerHTML = plans.map(p => `
-    <div class="relative flex flex-col justify-between rounded-2xl border-2 p-4 ${p.popular ? 'border-ember-500 bg-ember-50/60 dark:bg-ember-500/10' : 'border-transparent bg-cream-100 dark:bg-night-900'}">
+    <div class="relative flex flex-col justify-between rounded-xl border-2 p-4 ${p.popular ? 'border-ember-500 bg-ember-50/60 dark:bg-ember-500/10' : 'border-transparent bg-cream-100 dark:bg-night-900'}">
         ${p.popular ? '<span class="absolute -top-2.5 left-3 rounded-full bg-ember-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Popular</span>' : ''}
       <div>
         <div class="text-xs font-bold uppercase tracking-wider text-ink dark:text-slate-400">${p.tag}</div>

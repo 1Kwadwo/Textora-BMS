@@ -741,6 +741,8 @@ const server = http.createServer(async (req, res) => {
     const userId = user._id || user.id
     const apiKeys = await ApiKeyRepo.listByUser(userId, 'sms')
     const logs = await SmsLogRepo.listByUser(userId, 10)
+    let stats = []
+    try { stats = await SmsLogRepo.dailyStats(userId, 90) } catch (e) { console.warn('[Dashboard stats]', e.message) }
     // Catch sender ID fees paid on Paystack where the customer never came back to the site.
     try { await reconcileUserSenderIdFees(userId) } catch (e) { console.warn('[Sender ID Reconcile]', e.message) }
     const senderIdRequests = await SenderIdRequestRepo.listByUser(userId)
@@ -762,6 +764,7 @@ const server = http.createServer(async (req, res) => {
       },
       apiKeys,
       logs,
+      stats,
       senderIdRequests
     })
   }

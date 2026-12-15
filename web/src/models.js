@@ -738,6 +738,41 @@ const SmsLogRepo = {
     }
     const store = loadStore()
     return store.smsLogs.filter(l => String(l.userId) === String(userId)).slice(0, limit)
+  },
+
+  // Per-day totals for the dashboard chart and KPIs: [{ date: 'YYYY-MM-DD', sends, recipients, units }] (UTC days, Ghana time).
+  async dailyStats(userId, days = 90) {
+    const since = new Date(Date.now() - days * 86400000)
+    since.setUTCHours(0, 0, 0, 0)
+    if (getMongoStatus()) {
+      try {
+        const rows = await SmsLogModel.aggregate([
+          { $match: { userId: String(userId), createdAt: { $gte: since } } },
+          { $group: {
+            _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+            sends: { $sum: 1 },
+            recipients: { $sum: { $size: { $ifNull: ['$recipients', []] } } },
+            units: { $sum: { $ifNull: ['$unitsDebited', 0] } }
+          } },
+          { $sort: { _id: 1 } }
+        ])
+        if (rows && rows.length) return rows.map(r => ({ date: r._id, sends: r.sends, recipients: r.recipients, units: Number(r.units) || 0 }))
+      } catch (e) {}
+    }
+    const store = loadStore()
+    const byDay = new Map()
+    for (const l of store.smsLogs) {
+      if (String(l.userId) !== String(userId)) continue
+      const d = new Date(l.createdAt)
+      if (!(d >= since)) continue
+      const key = d.toISOString().slice(0, 10)
+      const row = byDay.get(key) || { date: key, sends: 0, recipients: 0, units: 0 }
+      row.sends += 1
+      row.recipients += Array.isArray(l.recipients) ? l.recipients.length : 1
+      row.units += Number(l.unitsDebited) || 0
+      byDay.set(key, row)
+    }
+    return [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date))
   }
 }
 

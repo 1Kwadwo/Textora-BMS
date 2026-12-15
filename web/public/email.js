@@ -174,10 +174,10 @@
   function drawChart(days) {
     const box = $('em-chart')
     const dark = document.documentElement.getAttribute('data-theme') === 'dark'
-    const ok = dark ? '#26C2B0' : '#0E9384'
-    const bad = dark ? '#FF8A2A' : '#FF6A00'
-    const grid = dark ? 'rgba(255,255,255,.08)' : 'rgba(10,42,102,.08)'
-    const ink = dark ? '#94A3B8' : '#5B6B85'
+    const ok = dark ? '#32D583' : '#12B76A'
+    const bad = dark ? '#FF7A1A' : '#F25C05'
+    const grid = dark ? '#1F1F23' : '#EFEFF1'
+    const ink = dark ? '#8E8E98' : '#6B6B76'
     const W = Math.max(box.clientWidth, 280)
     const H = 160
     const pad = { l: 28, r: 4, t: 8, b: 22 }
@@ -518,7 +518,7 @@
     $('cr-blurb').textContent = p.blurb || ''
     if (state.payg) $('cr-payg').textContent = `No package? Just send, and pay for that one send at GH₵ ${Number(state.payg[type]).toFixed(2)} per email. Packages cost less and are needed for the API.`
     $('cr-packs').innerHTML = p.packs.map(x => `
-      <div class="relative flex flex-col justify-between rounded-2xl border-2 p-4 ${x.popular ? 'border-ember-500 bg-ember-50/60 dark:bg-ember-500/10' : 'border-transparent bg-cream-100 dark:bg-night-900'}">
+      <div class="relative flex flex-col justify-between rounded-xl border-2 p-4 ${x.popular ? 'border-ember-500 bg-ember-50/60 dark:bg-ember-500/10' : 'border-transparent bg-cream-100 dark:bg-night-900'}">
         ${x.popular ? '<span class="absolute -top-2.5 left-3 rounded-full bg-ember-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Popular</span>' : ''}
         <div>
           <div class="text-xs font-bold uppercase tracking-wider text-ink dark:text-slate-400">${esc(x.tag || '')}</div>
@@ -617,7 +617,7 @@
         <div class="truncate font-bold text-navy-900 dark:text-white">${esc(t.name)}</div>
         <div class="truncate text-xs text-ink dark:text-slate-400">${esc(t.subject)}</div>
         <div class="mt-1 text-[11px] text-ink dark:text-slate-500">Edited ${when(t.updatedAt)}</div>
-      </button>`).join('') : '<p class="rounded-2xl border border-dashed border-navy-900/15 p-5 text-sm text-ink dark:border-white/15 dark:text-slate-400">No templates yet. Your first one is open on the right.</p>'
+      </button>`).join('') : '<p class="rounded-xl border border-dashed border-navy-900/15 p-5 text-sm text-ink dark:border-white/15 dark:text-slate-400">No templates yet. Your first one is open on the right.</p>'
     $$('[data-tpl]').forEach(b => b.addEventListener('click', () => editTpl(state.templates.find(t => t._id === b.dataset.tpl))))
   }
   const STARTER = `<table width="100%" cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;background:#FFF6EE;padding:24px">
