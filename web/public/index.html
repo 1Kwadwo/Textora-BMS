@@ -1096,6 +1096,9 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
         <div class="ks-side-section !pt-1">SMS</div>
         <button class="sidebar-nav-item active w-full text-left" data-dash-tab="dash-overview"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button>
         <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-sms-composer"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Send SMS</button>
+        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-contacts"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>Contacts &amp; groups</button>
+        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-scheduled"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M12 13v3l2 1.2"/></svg>Scheduled<span id="side-scheduled-count" class="ml-auto hidden rounded-md bg-navy-100 px-1.5 text-[11.5px] font-semibold tabular-nums text-navy-700 dark:bg-white/10 dark:text-slate-300"></span></button>
+        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-occasions"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/><path d="M12 8S10.5 3.5 8 3.5a2.25 2.25 0 0 0 0 4.5M12 8s1.5-4.5 4-4.5a2.25 2.25 0 0 1 0 4.5"/></svg>Birthdays</button>
         <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-logs"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Message history</button>
         <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-sender-ids"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>Sender IDs</button>
         <div class="ks-side-section">Email</div>
@@ -1266,9 +1269,19 @@ Authorization: Bearer ksnd_live_...
               </select>
             </div>
 
+            <div>
+              <div class="mb-1.5 flex items-center justify-between">
+                <span class="ks-label mb-0">To (groups)</span>
+                <button type="button" class="ks-go-tab text-sm font-semibold text-navy-900 hover:underline dark:text-white" data-go-tab="dash-contacts">Manage groups</button>
+              </div>
+              <div id="composer-groups" class="max-h-48 overflow-y-auto rounded-xl border" style="border-color:var(--ks-border)">
+                <div class="px-3.5 py-3 text-sm text-ink dark:text-slate-400">Loading groups…</div>
+              </div>
+            </div>
+
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <label for="dash-sms-recipients" class="ks-label mb-0">To (phone numbers)</label>
+                <label for="dash-sms-recipients" class="ks-label mb-0">Other numbers</label>
                 <div class="flex items-center gap-3 text-sm">
                   <a id="btn-download-sample-csv" href="#" class="font-semibold text-blue-600 hover:underline dark:text-blue-300">Sample CSV</a>
                   <button type="button" id="btn-clear-recipients" class="font-semibold text-ink hover:text-error">Clear</button>
@@ -1291,6 +1304,7 @@ Authorization: Bearer ksnd_live_...
                 <div class="rounded-xl bg-amber-50 py-2 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300"><span class="font-black" id="stat-dups-count">0</span> repeated</div>
                 <div class="rounded-xl bg-slate-100 py-2 text-slate-600 dark:bg-white/5 dark:text-slate-400"><span class="font-black" id="stat-invalid-count">0</span> invalid</div>
               </div>
+              <div id="composer-audience-total" class="hidden text-[13px] text-ink dark:text-slate-400"></div>
             </div>
 
             <div>
@@ -1299,6 +1313,36 @@ Authorization: Bearer ksnd_live_...
                 <div class="text-xs font-semibold text-ink dark:text-slate-400" id="dash-char-counter">0 chars | 0 parts (GSM-7)</div>
               </div>
               <textarea id="dash-sms-message" rows="4" class="ks-textarea" placeholder="Type your message here..."></textarea>
+              <div class="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12.5px] text-ink dark:text-slate-400">
+                <span>Greet each person by name:</span>
+                <button type="button" class="ks-token" data-token="{firstname}">{firstname}</button>
+                <button type="button" class="ks-token" data-token="{name}">{name}</button>
+                <span class="hidden sm:inline">Names come from your groups.</span>
+              </div>
+            </div>
+
+            <div>
+              <span class="ks-label">When</span>
+              <div class="ks-seg" role="group" aria-label="When to send" id="composer-when">
+                <button type="button" data-when="now" aria-pressed="true">Send now</button>
+                <button type="button" data-when="later" aria-pressed="false">Schedule for later</button>
+              </div>
+              <div id="composer-schedule-fields" class="mt-3 grid hidden gap-3 sm:grid-cols-2">
+                <div>
+                  <label for="composer-send-at" class="ks-label">Date and time</label>
+                  <input type="datetime-local" id="composer-send-at" class="ks-input">
+                </div>
+                <div>
+                  <label for="composer-repeat" class="ks-label">Repeat</label>
+                  <select id="composer-repeat" class="ks-select">
+                    <option value="none">Does not repeat</option>
+                    <option value="daily">Every day</option>
+                    <option value="weekly">Every week</option>
+                    <option value="monthly">Every month</option>
+                  </select>
+                </div>
+                <p id="composer-schedule-note" class="text-[12.5px] text-ink sm:col-span-2 dark:text-slate-400">Ghana time (GMT). Credits are taken when it sends, not now. People you add to the groups before then get it too.</p>
+              </div>
             </div>
 
             <div class="flex items-center justify-between gap-3 rounded-xl bg-cream-100 px-4 py-3 dark:bg-night-900">
@@ -1337,6 +1381,207 @@ Authorization: Bearer ksnd_live_...
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- TAB: CONTACTS & GROUPS -->
+      <div id="dash-contacts" class="dash-workspace-tab hidden space-y-4">
+        <div class="grid gap-4 lg:grid-cols-12">
+          <!-- Group list -->
+          <section class="dash-surface-card overflow-hidden lg:col-span-4 lg:self-start" aria-labelledby="groups-title">
+            <div class="border-b px-4 py-3.5" style="border-color:var(--ks-border)">
+              <h2 id="groups-title" class="text-[15px] font-semibold text-navy-900 dark:text-white">Groups</h2>
+              <p class="text-[12.5px] text-ink dark:text-slate-400">Save a list once, send to it any time.</p>
+              <form id="form-new-group" class="mt-3 flex gap-2">
+                <input id="new-group-name" type="text" maxlength="60" class="ks-input input-sm h-9" placeholder='e.g. Parents JHS 2' aria-label="New group name">
+                <button class="ks-btn-navy btn-sm h-9 min-h-0 shrink-0 px-3.5" type="submit">Add group</button>
+              </form>
+              <p id="new-group-error" class="mt-2 hidden text-[12.5px] font-medium text-red-600 dark:text-red-400"></p>
+            </div>
+            <div id="groups-list" class="max-h-[560px] overflow-y-auto">
+              <div class="px-4 py-6 text-sm text-ink dark:text-slate-400">Loading…</div>
+            </div>
+          </section>
+
+          <!-- Selected group -->
+          <section id="group-detail" class="min-w-0 lg:col-span-8">
+            <div id="group-empty" class="dash-surface-card px-6 py-12 text-center">
+              <h3 class="text-lg font-semibold text-navy-900 dark:text-white">Make your first group</h3>
+              <p class="mx-auto mt-1 max-w-md text-sm text-ink dark:text-slate-400">"Parents JHS 2", "Church members", "Customers". Upload the names and numbers once, add birthdays if you have them, then send or schedule to the whole group in one tap.</p>
+            </div>
+
+            <div id="group-panel" class="hidden space-y-4">
+              <div class="dash-surface-card p-4 sm:p-5">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <h3 id="group-name" class="truncate text-xl font-semibold tracking-tight text-navy-900 dark:text-white">Group</h3>
+                    <p id="group-meta" class="text-[13px] text-ink dark:text-slate-400"></p>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    <button id="btn-group-send" class="ks-btn-primary btn-sm h-9 min-h-0 px-3.5">Send to group</button>
+                    <button id="btn-group-schedule" class="ks-btn-ghost btn-sm h-9 min-h-0 px-3.5">Schedule</button>
+                    <div class="dropdown dropdown-end">
+                      <button tabindex="0" class="ks-btn-ghost btn-sm h-9 min-h-0 px-2.5" aria-label="More group actions"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+                      <ul tabindex="0" class="menu dropdown-content z-20 mt-1 w-44 rounded-lg border bg-white p-1 text-sm shadow-lg dark:bg-night-850" style="border-color:var(--ks-border)">
+                        <li><button id="btn-group-rename">Rename group</button></li>
+                        <li><button id="btn-group-export">Download CSV</button></li>
+                        <li><button id="btn-group-delete" class="text-red-600 dark:text-red-400">Delete group</button></li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid gap-4 xl:grid-cols-2">
+                <div class="dash-surface-card p-4 sm:p-5">
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-[15px] font-semibold text-navy-900 dark:text-white">Import contacts</h4>
+                    <a href="#" id="btn-contacts-sample" class="text-[12.5px] font-semibold text-navy-900 hover:underline dark:text-white">Sample CSV</a>
+                  </div>
+                  <p class="mt-0.5 text-[12.5px] text-ink dark:text-slate-400">Columns: Name, Phone, Birthday, Anniversary. Dates day first (25/12/1990 or 25 Dec). A number already in the group is updated, not added twice.</p>
+                  <div id="import-dropzone" class="mt-3 cursor-pointer rounded-xl border-2 border-dashed border-navy-900/15 p-3.5 text-center text-sm text-ink transition-colors hover:border-ember-400 dark:border-white/15 dark:text-slate-300">
+                    <input type="file" id="import-file" accept=".csv,.txt,.tsv" class="hidden">
+                    <span class="font-semibold text-navy-900 dark:text-white">Upload a CSV</span> or drag it here
+                  </div>
+                  <textarea id="import-text" rows="3" class="ks-textarea mt-2 font-mono text-[13px]" placeholder="Or paste: Kofi Mensah, 0244123456, 25/12/1990"></textarea>
+                  <div class="mt-2 flex items-center justify-between gap-3">
+                    <p id="import-result" class="text-[12.5px] text-ink dark:text-slate-400"></p>
+                    <button id="btn-import" class="ks-btn-navy btn-sm h-9 min-h-0 shrink-0 px-3.5">Import</button>
+                  </div>
+                </div>
+
+                <form id="form-add-contact" class="dash-surface-card p-4 sm:p-5">
+                  <h4 class="text-[15px] font-semibold text-navy-900 dark:text-white">Add one person</h4>
+                  <div class="mt-3 grid grid-cols-2 gap-2.5">
+                    <div class="col-span-2 sm:col-span-1"><label class="ks-label !text-[13px]" for="add-c-name">Name</label><input id="add-c-name" class="ks-input input-sm h-9" maxlength="80" placeholder="Ama Serwaa"></div>
+                    <div class="col-span-2 sm:col-span-1"><label class="ks-label !text-[13px]" for="add-c-phone">Phone</label><input id="add-c-phone" class="ks-input input-sm h-9" inputmode="tel" placeholder="024 412 3456" required></div>
+                    <div><label class="ks-label !text-[13px]" for="add-c-bday">Birthday</label><input id="add-c-bday" class="ks-input input-sm h-9" placeholder="25/12/1990"></div>
+                    <div><label class="ks-label !text-[13px]" for="add-c-anniv">Anniversary</label><input id="add-c-anniv" class="ks-input input-sm h-9" placeholder="14/02"></div>
+                  </div>
+                  <div class="mt-3 flex items-center justify-between gap-3">
+                    <p id="add-c-result" class="text-[12.5px] text-ink dark:text-slate-400">Year is optional.</p>
+                    <button class="ks-btn-navy btn-sm h-9 min-h-0 shrink-0 px-3.5" type="submit">Add</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="dash-surface-card overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                  <h4 class="text-[15px] font-semibold text-navy-900 dark:text-white">People <span id="contacts-count" class="font-normal text-ink dark:text-slate-400"></span></h4>
+                  <input id="contacts-search" type="search" class="ks-input input-sm h-9 w-full sm:w-64" placeholder="Search name or number" aria-label="Search contacts">
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="ks-table min-w-[620px]">
+                    <thead><tr><th>Name</th><th>Phone</th><th>Birthday</th><th>Anniversary</th><th class="w-10"><span class="sr-only">Actions</span></th></tr></thead>
+                    <tbody id="contacts-table"></tbody>
+                  </table>
+                </div>
+                <div id="contacts-more" class="hidden border-t px-4 py-3 text-center" style="border-color:var(--ks-border)">
+                  <button id="btn-contacts-more" class="text-[13px] font-semibold text-navy-900 hover:underline dark:text-white">Show more</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB: SCHEDULED -->
+      <div id="dash-scheduled" class="dash-workspace-tab hidden space-y-4">
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div class="dash-surface-card p-4 sm:px-5"><span class="ks-stat-label">Waiting to send</span><div id="sch-kpi-active" class="ks-kpi-value">–</div><div class="ks-kpi-sub">Including repeats</div></div>
+          <div class="dash-surface-card p-4 sm:px-5"><span class="ks-stat-label">Next send</span><div id="sch-kpi-next" class="ks-kpi-value !text-[19px]">–</div><div id="sch-kpi-next-sub" class="ks-kpi-sub">Ghana time</div></div>
+          <div class="dash-surface-card p-4 sm:px-5"><span class="ks-stat-label">Credits for next 7 days</span><div id="sch-kpi-units" class="ks-kpi-value">–</div><div class="ks-kpi-sub">Estimate, taken when each sends</div></div>
+          <div class="dash-surface-card p-4 sm:px-5"><span class="ks-stat-label">SMS balance</span><div id="sch-kpi-balance" class="ks-kpi-value">–</div><div id="sch-kpi-balance-sub" class="ks-kpi-sub">&nbsp;</div></div>
+        </div>
+        <section class="dash-surface-card overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+            <div>
+              <h2 class="text-[15px] font-semibold text-navy-900 dark:text-white">Scheduled messages</h2>
+              <p class="text-[12.5px] text-ink dark:text-slate-400">Sent automatically at the time you set, in Ghana time (GMT).</p>
+            </div>
+            <button id="btn-new-schedule" class="ks-btn-primary btn-sm h-9 min-h-0 px-3.5">Schedule a message</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="ks-table min-w-[760px]">
+              <thead><tr><th>Next send</th><th>To</th><th>Message</th><th>Repeat</th><th class="!text-right">Credits</th><th>Status</th><th class="w-10"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="schedules-table"><tr><td colspan="7" class="py-8 text-center text-ink dark:text-slate-400">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB: BIRTHDAYS & ANNIVERSARIES -->
+      <div id="dash-occasions" class="dash-workspace-tab hidden space-y-4">
+        <div class="grid gap-4 xl:grid-cols-2">
+          <form class="occasion-card dash-surface-card space-y-4 p-4 sm:p-5" data-kind="birthday">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h2 class="text-[15px] font-semibold text-navy-900 dark:text-white">Birthday wishes</h2>
+                <p class="occ-count text-[12.5px] text-ink dark:text-slate-400">&nbsp;</p>
+              </div>
+              <label class="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-navy-900 dark:text-white"><span class="occ-state">Off</span><input type="checkbox" class="occ-enabled ks-toggle toggle toggle-sm"></label>
+            </div>
+            <div>
+              <div class="mb-1.5 flex items-center justify-between"><label class="ks-label mb-0">Message</label><span class="occ-chars text-xs text-ink dark:text-slate-400"></span></div>
+              <textarea class="occ-message ks-textarea" rows="3" maxlength="1600"></textarea>
+              <div class="mt-1.5 flex flex-wrap items-center gap-2.5 text-[12.5px] text-ink dark:text-slate-400"><span>Insert:</span><button type="button" class="ks-token" data-token="{firstname}">{firstname}</button><button type="button" class="ks-token" data-token="{name}">{name}</button></div>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div><label class="ks-label">Send at</label><input type="time" class="occ-time ks-input" value="08:00" required></div>
+              <div><label class="ks-label">From</label><select class="occ-sender ks-select"></select></div>
+            </div>
+            <div>
+              <label class="ks-label">Who</label>
+              <select class="occ-scope ks-select"><option value="all">Everyone in all my groups</option><option value="some">Only some groups</option></select>
+              <div class="occ-groups mt-2 hidden max-h-36 overflow-y-auto rounded-xl border" style="border-color:var(--ks-border)"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-3.5" style="border-color:var(--ks-border)">
+              <p class="occ-last text-[12.5px] text-ink dark:text-slate-400"></p>
+              <button type="submit" class="ks-btn-navy btn-sm h-9 min-h-0 px-4">Save</button>
+            </div>
+          </form>
+
+          <form class="occasion-card dash-surface-card space-y-4 p-4 sm:p-5" data-kind="anniversary">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h2 class="text-[15px] font-semibold text-navy-900 dark:text-white">Anniversary wishes</h2>
+                <p class="occ-count text-[12.5px] text-ink dark:text-slate-400">&nbsp;</p>
+              </div>
+              <label class="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-navy-900 dark:text-white"><span class="occ-state">Off</span><input type="checkbox" class="occ-enabled ks-toggle toggle toggle-sm"></label>
+            </div>
+            <div>
+              <div class="mb-1.5 flex items-center justify-between"><label class="ks-label mb-0">Message</label><span class="occ-chars text-xs text-ink dark:text-slate-400"></span></div>
+              <textarea class="occ-message ks-textarea" rows="3" maxlength="1600"></textarea>
+              <div class="mt-1.5 flex flex-wrap items-center gap-2.5 text-[12.5px] text-ink dark:text-slate-400"><span>Insert:</span><button type="button" class="ks-token" data-token="{firstname}">{firstname}</button><button type="button" class="ks-token" data-token="{name}">{name}</button></div>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div><label class="ks-label">Send at</label><input type="time" class="occ-time ks-input" value="08:00" required></div>
+              <div><label class="ks-label">From</label><select class="occ-sender ks-select"></select></div>
+            </div>
+            <div>
+              <label class="ks-label">Who</label>
+              <select class="occ-scope ks-select"><option value="all">Everyone in all my groups</option><option value="some">Only some groups</option></select>
+              <div class="occ-groups mt-2 hidden max-h-36 overflow-y-auto rounded-xl border" style="border-color:var(--ks-border)"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-3.5" style="border-color:var(--ks-border)">
+              <p class="occ-last text-[12.5px] text-ink dark:text-slate-400"></p>
+              <button type="submit" class="ks-btn-navy btn-sm h-9 min-h-0 px-4">Save</button>
+            </div>
+          </form>
+        </div>
+        <p class="text-[12.5px] text-ink dark:text-slate-400">KebSEND sends each wish once a year, on the day, at the time you set (Ghana time), using 1 credit per SMS part from your balance. If your balance is short, it tries again every 30 minutes that day. Add birthdays and anniversaries under <button type="button" class="ks-go-tab font-semibold text-navy-900 underline dark:text-white" data-go-tab="dash-contacts">Contacts &amp; groups</button>.</p>
+
+        <section class="dash-surface-card overflow-hidden">
+          <div class="px-4 py-3.5 sm:px-5">
+            <h2 class="text-[15px] font-semibold text-navy-900 dark:text-white">Coming up</h2>
+            <p class="text-[12.5px] text-ink dark:text-slate-400">Next 30 days</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="ks-table min-w-[560px]">
+              <thead><tr><th>Date</th><th>Name</th><th>Occasion</th><th>Group</th><th>Wish</th></tr></thead>
+              <tbody id="occasions-upcoming"><tr><td colspan="5" class="py-8 text-center text-ink dark:text-slate-400">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
       </div>
 
       <!-- TAB: MESSAGE HISTORY -->
@@ -1438,7 +1683,7 @@ Authorization: Bearer ksnd_live_...
 
   <!-- Mobile dashboard tab bar (shown only on the dashboard, on phones) -->
   <nav id="mobile-dash-subnav" class="ks-tabbar fixed inset-x-0 bottom-0 z-50 hidden md:!hidden" aria-label="Dashboard">
-    <div class="mx-auto flex max-w-lg items-stretch">
+    <div class="ks-tabbar-scroll mx-auto flex max-w-2xl items-stretch overflow-x-auto">
       <button class="mobile-dash-tab-btn active" data-dash-tab="dash-overview">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
         Home
@@ -1446,6 +1691,18 @@ Authorization: Bearer ksnd_live_...
       <button class="mobile-dash-tab-btn" data-dash-tab="dash-sms-composer">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
         Send
+      </button>
+      <button class="mobile-dash-tab-btn" data-dash-tab="dash-contacts">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>
+        Contacts
+      </button>
+      <button class="mobile-dash-tab-btn" data-dash-tab="dash-scheduled">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M12 13v3l2 1.2"/></svg>
+        Scheduled
+      </button>
+      <button class="mobile-dash-tab-btn" data-dash-tab="dash-occasions">
+        <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13"/><path d="M12 8S10.5 3.5 8 3.5a2.25 2.25 0 0 0 0 4.5M12 8s1.5-4.5 4-4.5a2.25 2.25 0 0 1 0 4.5"/></svg>
+        Birthdays
       </button>
       <button class="mobile-dash-tab-btn" data-dash-tab="dash-logs">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -1535,6 +1792,7 @@ Authorization: Bearer ksnd_live_...
   </dialog>
 
   <script src="payg.js?v=2"></script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
+  <script src="audience.js?v=1"></script>
 </body>
 </html>

@@ -19,6 +19,9 @@ const emailEngine = require('./src/email/engine')
 const { keyHasScope } = require('./src/models')
 const payg = require('./src/payg')
 const otpGuard = require('./src/services/otpGuard')
+const smsEngine = require('./src/sms/engine')
+const smsScheduler = require('./src/sms/scheduler')
+const { handleSmsRoutes } = require('./src/sms/routes')
 const { codeFor } = otpGuard
 
 // A phone number can sit on one account only. Checks the number against every
@@ -128,79 +131,20 @@ function clientIp(req) {
   return (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || 'unknown'
 }
 
-// Checks a dashboard SMS send and works out what it costs, without sending.
+// Checks a dashboard SMS send (numbers and/or contact groups, {name} filled in
+// per person) and works out what it costs, without sending.
 function prepareDashboardSms(user, body) {
-  const { to, message, senderId } = body || {}
-  if (!to || !message) {
-    return { ok: false, status: 400, data: { ok: false, message: 'Recipients ("to") and "message" are required.' } }
-  }
-  let recipients = []
-  if (Array.isArray(to)) recipients = to.map(normalizeNumber).filter(Boolean)
-  else if (typeof to === 'string') recipients = to.split(/[\n,;]+/).map(normalizeNumber).filter(Boolean)
-  if (recipients.length === 0) {
-    return { ok: false, status: 400, data: { ok: false, message: 'No valid recipient phone numbers provided.' } }
-  }
-  // Authorize the sender ID: callers may only use IDs approved for their own account.
-  const allowedList = allowedSenderIdsFor(user)
-  if (allowedList.length === 0) {
-    return { ok: false, status: 403, data: { ok: false, noSenderId: true, message: 'You don\'t have an approved sender ID yet. Register one under Sender IDs first.' } }
-  }
-  const sId = senderId ? String(senderId).trim() : allowedList[0]
-  if (!allowedList.includes(sId.toUpperCase())) {
-    return { ok: false, status: 403, data: { ok: false, message: `Sender ID "${sId}" is not approved for your account. Register it under Sender IDs first.` } }
-  }
-  const unitsPerMessage = calculateSMSUnits(message)
-  let needed = 0
-  for (const r of recipients) needed += isGhanaNumber(r) ? unitsPerMessage * 1.0 : unitsPerMessage * 1.6
-  return { ok: true, recipients, message: String(message), senderId: sId, needed: Number(needed.toFixed(2)) }
+  return smsEngine.planSend(user, body)
 }
 
 // Debits the SMS wallet and sends. Refunds if the carrier call fails.
-async function sendDashboardSms(user, prep) {
-  const { recipients, message, senderId: sId, needed: totalCreditsNeeded } = prep
-  const userId = user._id || user.id
-  const debitRes = await UserRepo.debitBalance(userId, totalCreditsNeeded)
-  if (!debitRes.ok) {
-    return { status: 400, data: {
-      ok: false,
-      message: `Insufficient balance. Required: ${totalCreditsNeeded} credits, Available: ${debitRes.balance} credits. Please recharge your wallet.`,
-      requiredCredits: totalCreditsNeeded,
-      currentBalance: debitRes.balance
-    } }
-  }
-
-  let arkeselRes
-  try {
-    arkeselRes = await sendSMS({ to: recipients, message, senderId: sId })
-  } catch (sendErr) {
-    // Refund on failure
-    await UserRepo.creditBalance(userId, totalCreditsNeeded)
-    return { status: 500, data: { ok: false, message: 'Carrier sending failed: ' + sendErr.message } }
-  }
-
-  const logEntry = await SmsLogRepo.create({
-    userId,
-    recipients,
-    message,
-    senderId: sId,
-    unitsDebited: totalCreditsNeeded,
-    remainingBalance: debitRes.balance,
-    status: 'success'
-  })
-
-  return { status: 200, data: {
-    ok: true,
-    message: `SMS dispatched to ${recipients.length} recipients successfully.`,
-    units_debited: totalCreditsNeeded,
-    remaining_balance: debitRes.balance,
-    data: arkeselRes,
-    log: logEntry
-  } }
+function sendDashboardSms(user, prep) {
+  return smsEngine.executeSend(user, prep)
 }
 
 // Pay-as-you-go SMS: runs once the payment is confirmed.
 payg.setDispatcher('sms', async (user, payload) => {
-  const prep = prepareDashboardSms(user, payload)
+  const prep = await prepareDashboardSms(user, payload)
   if (!prep.ok) throw new Error(prep.data.message)
   const out = await sendDashboardSms(user, prep)
   if (!out.data.ok) throw new Error(out.data.message)
@@ -218,6 +162,9 @@ connectDB().catch(err => console.error('DB Startup error:', err.message))
 
 // KebSEND Email background worker (outbox + domain re-checks)
 emailEngine.startWorker()
+
+// Scheduled SMS and birthday/anniversary wishes (tests drive it by hand).
+if (process.env.NODE_ENV !== 'test' || process.env.SMS_WORKER === 'on') smsScheduler.startWorker()
 
 const server = http.createServer(async (req, res) => {
 
@@ -410,6 +357,11 @@ const server = http.createServer(async (req, res) => {
   // KEBSEND EMAIL (all routes live in src/email)
   // --------------------------------------------------------------------------
   if (await handleEmailRoutes(req, res, { urlPath, urlObj, json, authenticateUser, authenticateApiKey })) return
+
+  // --------------------------------------------------------------------------
+  // CONTACT GROUPS, SCHEDULED SMS, BIRTHDAY & ANNIVERSARY WISHES (src/sms)
+  // --------------------------------------------------------------------------
+  if (await handleSmsRoutes(req, res, { urlPath, urlObj, json, authenticateUser, parseBody })) return
 
   // --------------------------------------------------------------------------
   // AUTHENTICATION ROUTES
@@ -797,7 +749,7 @@ const server = http.createServer(async (req, res) => {
     if (!rlSms.ok) return json(429, { ok: false, message: 'Sending too fast. Please wait a moment and try again.' })
 
     const body = await parseBody()
-    const prep = prepareDashboardSms(user, body)
+    const prep = await prepareDashboardSms(user, body)
     if (!prep.ok) return json(prep.status, prep.data)
     const out = await sendDashboardSms(user, prep)
     if (!out.data.ok && out.data.requiredCredits !== undefined) {
@@ -814,11 +766,15 @@ const server = http.createServer(async (req, res) => {
     if (!user) return json(401, { ok: false, message: 'Unauthorized' })
     if (!rateLimit('payg:' + (user._id || user.id), 10, 60 * 1000).ok) return json(429, { ok: false, message: 'Too many checkout attempts. Please wait a minute.' })
     const body = await parseBody()
-    const prep = prepareDashboardSms(user, body)
+    const prep = await prepareDashboardSms(user, body)
     if (!prep.ok) return json(prep.status, prep.data)
     const q = payg.quote('sms', prep.needed, user.balance)
     if (!q) return json(409, { ok: false, enough: true, message: 'You have enough credits for this send. Press Send to send it.' })
-    const { reference } = await payg.createOrder({ user, kind: 'sms', product: 'sms', quote: q, payload: { to: prep.recipients, message: prep.message, senderId: prep.senderId } })
+    // Groups are kept as groups so names are filled in when the send goes out.
+    const paygPayload = prep.groupIds.length
+      ? { to: prep.extraNumbers, groupIds: prep.groupIds, message: prep.message, senderId: prep.senderId }
+      : { to: prep.recipients, message: prep.message, senderId: prep.senderId }
+    const { reference } = await payg.createOrder({ user, kind: 'sms', product: 'sms', quote: q, payload: paygPayload })
     let payment
     try {
       payment = await initializePayment({ email: user.email, amountGHS: q.amountGHS, reference, callbackUrl: `${baseUrlOf(req)}/#dashboard?ref=${reference}` })

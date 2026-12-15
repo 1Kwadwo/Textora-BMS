@@ -73,6 +73,8 @@ const smsLogSchema = new mongoose.Schema({
   unitsDebited: { type: Number, required: true },
   remainingBalance: { type: Number, required: true },
   status: { type: String, default: 'success' },
+  // Where the send came from: dashboard (default), schedule, birthday, anniversary.
+  source: { type: String, default: undefined },
   createdAt: { type: Date, default: Date.now }
 })
 
@@ -708,9 +710,9 @@ const TransactionRepo = {
 }
 
 const SmsLogRepo = {
-  async create({ userId, recipients, message, senderId = 'TXTORA', unitsDebited, remainingBalance, status = 'success' }) {
+  async create({ userId, recipients, message, senderId = 'TXTORA', unitsDebited, remainingBalance, status = 'success', source }) {
     if (getMongoStatus()) {
-      const log = new SmsLogModel({ userId: String(userId), recipients, message, senderId, unitsDebited, remainingBalance, status })
+      const log = new SmsLogModel({ userId: String(userId), recipients, message, senderId, unitsDebited, remainingBalance, status, source })
       const saved = await log.save()
       return saved.toObject()
     }
@@ -724,6 +726,7 @@ const SmsLogRepo = {
       unitsDebited: Number(unitsDebited),
       remainingBalance: Number(remainingBalance),
       status,
+      ...(source ? { source } : {}),
       createdAt: new Date().toISOString()
     }
     store.smsLogs.unshift(record)
