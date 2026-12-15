@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>KebSEND | Bulk SMS for Ghana, made simple</title>
   <meta name="description" content="KebSEND is a bulk SMS platform for Ghana. Send promotions, alerts and reminders to thousands of people in seconds. Top up with Mobile Money or card, register your own sender ID, or integrate our REST API.">
-  <meta name="theme-color" content="#0F4D3A">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)">
 
   <!-- Open Graph / link previews (WhatsApp, Telegram, Facebook) -->
   <meta property="og:type" content="website">
@@ -19,7 +20,8 @@
     (function () {
       try {
         var t = localStorage.getItem('kebsend_theme') || localStorage.getItem('textora_theme');
-        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        if (t !== 'dark' && t !== 'light') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
         // Signed in and heading to the dashboard (e.g. back from Email): don't flash the landing page.
         var h = location.hash;
         if (localStorage.getItem('kebsend_auth_token') && (h === '' || h === '#' || h.indexOf('#dashboard') === 0)) {
@@ -39,21 +41,20 @@
   <link rel="apple-touch-icon" sizes="192x192" href="favicon-192.png">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
   <!-- Compiled Tailwind + DaisyUI + KebSEND theme (source: web/styles/input.css) -->
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body class="min-h-screen">
 
   <!-- =========================================================================
        HEADER
        ========================================================================= -->
-  <header class="sticky top-0 z-50 border-b border-navy-900/5 bg-cream-50/85 backdrop-blur-lg dark:border-white/5 dark:bg-night-950/85">
-    <div class="ks-container flex h-[68px] items-center justify-between gap-3">
+  <header class="sticky top-0 z-50 border-b bg-white/90 backdrop-blur-md dark:bg-night-950/90" style="border-color:var(--ks-border)">
+    <div class="ks-container flex h-16 items-center justify-between gap-3">
 
       <a href="#landing" class="nav-route-link flex shrink-0 items-center gap-2.5" data-view="landing" aria-label="KebSEND home">
-        <img src="kebsend-icon.svg" alt="" class="h-9 w-9 sm:h-10 sm:w-10" />
+        <img src="kebsend-icon.svg" alt="" class="h-8 w-8" />
         <div class="leading-none">
-          <div class="text-xl font-black tracking-tight sm:text-[22px]"><span class="text-navy-900 dark:text-white">Keb</span><span class="text-teal-500">SEND</span></div>
-          <div class="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.25em] text-ink sm:block dark:text-slate-400">Bulk SMS Solutions</div>
+          <div class="text-lg font-semibold tracking-tight sm:text-xl"><span class="text-navy-900 dark:text-white">Keb</span><span class="text-ember-500">SEND</span></div>
         </div>
       </a>
 
@@ -73,14 +74,14 @@
         </button>
 
         <div id="nav-unauth-group" class="flex items-center gap-1.5 sm:gap-2">
-          <button class="nav-route-link btn btn-ghost btn-sm px-2.5 font-bold text-navy-900 sm:px-4 dark:text-white" data-view="login">Sign in</button>
+          <button class="nav-route-link btn btn-ghost btn-sm px-2.5 font-semibold text-navy-900 sm:px-3.5 dark:text-white" data-view="login">Sign in</button>
           <button class="nav-route-link ks-btn-primary btn-sm hidden px-5 sm:inline-flex" data-view="register">Start sending</button>
         </div>
 
         <div id="nav-auth-group" class="hidden flex items-center gap-1.5 sm:gap-2">
-          <button id="nav-user-balance-pill" class="flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-50 px-3 py-1.5 transition hover:border-teal-500 dark:bg-teal-500/10" title="Top up your wallet">
+          <button id="nav-user-balance-pill" class="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 transition hover:border-navy-300 dark:hover:border-white/20" style="border-color:var(--ks-border)" title="Top up your wallet">
             <span class="h-2 w-2 rounded-full bg-teal-500"></span>
-            <span id="nav-user-balance" class="whitespace-nowrap text-xs font-bold text-teal-700 sm:text-sm dark:text-teal-300">0.00 Cr</span>
+            <span id="nav-user-balance" class="whitespace-nowrap text-xs font-semibold text-navy-900 sm:text-[13px] dark:text-white">0.00 Cr</span>
           </button>
           <button id="nav-btn-dashboard" class="nav-route-link ks-btn-navy btn-sm" data-view="dashboard">Dashboard</button>
           <button id="btn-logout" class="btn btn-ghost btn-sm font-semibold text-ink dark:text-slate-300">Sign out</button>
@@ -94,7 +95,7 @@
     </div>
 
     <!-- Mobile section menu -->
-    <div id="mobile-nav-dropdown" class="hidden border-t border-navy-900/5 bg-cream-50 px-4 pb-5 pt-2 shadow-soft md:hidden dark:border-white/5 dark:bg-night-950">
+    <div id="mobile-nav-dropdown" class="hidden border-t border-navy-900/5 bg-white px-4 pb-5 pt-2 shadow-soft md:hidden dark:border-white/5 dark:bg-night-950">
       <nav class="flex flex-col text-base font-semibold text-navy-900 dark:text-white">
         <a href="#how" class="mobile-nav-link rounded-xl px-3 py-3 hover:bg-cream-100 dark:hover:bg-white/5">How it works</a>
         <a href="#calculator" class="mobile-nav-link flex items-center justify-between rounded-xl px-3 py-3 hover:bg-cream-100 dark:hover:bg-white/5">
@@ -117,51 +118,56 @@
   <main id="view-landing" class="view-panel">
 
     <!-- HERO -->
-    <div class="ks-stripe" aria-hidden="true"></div>
-    <section id="hero" class="ks-hero-bg overflow-hidden">
-      <div class="ks-container grid items-end gap-8 pt-10 sm:pt-14 lg:grid-cols-12 lg:gap-6">
-        <div class="space-y-6 pb-4 lg:col-span-6 lg:pb-20">
-          <h1 class="text-[3rem] font-extrabold leading-[0.95] tracking-tight text-navy-900 sm:text-7xl lg:text-[5.75rem] dark:text-cream-100">
-            Tell all your customers <span class="text-ember-500">at once.</span>
+    <section id="hero" class="ks-hero-bg relative overflow-hidden border-b" style="border-color:var(--ks-border)">
+      <div class="ks-grid-bg pointer-events-none absolute inset-0 opacity-40 [mask-image:linear-gradient(to_bottom,#000,transparent_75%)] dark:opacity-60" aria-hidden="true"></div>
+      <div class="ks-container relative grid items-center gap-12 pb-16 pt-14 sm:pt-20 lg:grid-cols-12 lg:gap-10 lg:pb-24">
+        <div class="space-y-6 lg:col-span-6">
+          <span class="ks-eyebrow"><span class="h-1.5 w-1.5 rounded-full bg-ember-500"></span>Bulk SMS and email for businesses in Ghana</span>
+          <h1 class="text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.035em] text-navy-900 sm:text-6xl lg:text-[4.1rem] dark:text-white">
+            Reach all your customers in one send.
           </h1>
-
-          <p class="max-w-xl text-lg leading-relaxed text-[#3b342c] sm:text-xl dark:text-cream-200">
-            Promos for your shop, fee reminders for your school, programme changes for your church. Write it once and KebSEND texts everyone on your list, from your own name.
+          <p class="max-w-xl text-lg leading-relaxed text-navy-600 dark:text-slate-400">
+            Upload your list, write once and see the exact cost before you send. KebSEND delivers from your own sender ID to MTN, Telecel and AirtelTigo, with a dashboard and API your team can trust.
           </p>
-
-          <div class="flex flex-col gap-3 pt-1 sm:flex-row">
-            <button class="cta-gate-register ks-btn-primary btn-lg h-14 px-8 text-base">
+          <div class="flex flex-col gap-3 sm:flex-row">
+            <button class="cta-gate-register ks-btn-primary h-12 min-h-0 px-6 text-[15px]">
               Create a free account
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5-5 5M6 12h12"/></svg>
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7l5 5-5 5M6 12h12"/></svg>
             </button>
-            <a href="https://t.me/textorasmsbot" target="_blank" rel="noopener" class="ks-btn-ghost btn-lg h-14 px-6 text-base">
-              <svg viewBox="0 0 24 24" class="h-6 w-6" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#29A9EB"/><path d="M5.5 11.6l11.2-4.3c.5-.2 1 .1.8.9l-1.9 9c-.1.6-.5.8-1 .5l-2.9-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.3-4.8c.2-.2 0-.3-.3-.1l-6.6 4.1-2.8-.9c-.6-.2-.6-.6.1-.9z" fill="#fff"/></svg>
-              Chat with our Telegram bot
-            </a>
+            <a href="#calculator" class="ks-btn-ghost h-12 min-h-0 px-6 text-[15px]">See pricing</a>
           </div>
-
-          <ul class="flex flex-wrap gap-2 pt-2 text-sm font-semibold text-navy-900 dark:text-cream-100">
-            <li class="rounded-full bg-cream-200 px-4 py-2 dark:bg-white/10">GH₵ 0.05 per SMS</li>
-            <li class="rounded-full bg-cream-200 px-4 py-2 dark:bg-white/10">Free sender ID</li>
-            <li class="rounded-full bg-cream-200 px-4 py-2 dark:bg-white/10">Pay with MoMo</li>
-            <li class="rounded-full bg-cream-200 px-4 py-2 dark:bg-white/10">No monthly fee</li>
-          </ul>
+          <dl class="grid max-w-lg grid-cols-3 gap-4 border-t pt-6" style="border-color:var(--ks-border)">
+            <div><dt class="text-[13px] text-ink dark:text-slate-400">Per SMS</dt><dd class="mt-1 text-xl font-semibold tracking-tight text-navy-900 dark:text-white">GH₵ 0.05</dd></div>
+            <div><dt class="text-[13px] text-ink dark:text-slate-400">Sender ID</dt><dd class="mt-1 text-xl font-semibold tracking-tight text-navy-900 dark:text-white">Free</dd></div>
+            <div><dt class="text-[13px] text-ink dark:text-slate-400">Monthly fee</dt><dd class="mt-1 text-xl font-semibold tracking-tight text-navy-900 dark:text-white">None</dd></div>
+          </dl>
         </div>
 
-        <!-- Hero art: arch + character + sample SMS -->
-        <div class="relative mx-auto h-[420px] w-full max-w-[560px] overflow-hidden sm:h-[560px] lg:col-span-6" aria-hidden="true">
-          <div class="absolute bottom-0 left-1/2 h-[340px] w-[340px] -translate-x-1/2 rounded-t-full bg-gold-500 sm:h-[480px] sm:w-[480px]">
-            <div class="absolute inset-x-[12%] bottom-0 top-[12%] rounded-t-full bg-ember-500"></div>
-          </div>
-          <img src="illustrations/market-ama-phone.svg" alt="" class="absolute -bottom-12 left-1/2 w-[300px] -translate-x-1/2 sm:-bottom-16 sm:w-[420px]" />
-          <div class="ks-float absolute left-0 top-[2%] max-w-[230px] sm:top-[14%] rounded-[1.25rem] rounded-bl-md bg-white px-4 py-3 text-sm leading-snug text-[#1D1A16] shadow-chip">
-            <b class="mb-1 block text-[11px] tracking-[.08em] text-navy-900">AMASHOP</b>Akwaaba! New Ankara prints just landed. Show this SMS for 10% off.
-          </div>
-          <div class="ks-float-delay absolute right-0 top-[38%] hidden max-w-[220px] sm:block rounded-[1.25rem] rounded-bl-md bg-white px-4 py-3 text-sm leading-snug text-[#1D1A16] shadow-chip">
-            <b class="mb-1 block text-[11px] tracking-[.08em] text-navy-900">ST. PAUL'S JHS</b>PTA meeting moved to Saturday, 10am in the main hall.
-          </div>
-          <div class="ks-float absolute left-[2%] top-[62%] hidden max-w-[220px] rounded-[1.25rem] rounded-bl-md bg-white px-4 py-3 text-sm leading-snug text-[#1D1A16] shadow-chip sm:block">
-            <b class="mb-1 block text-[11px] tracking-[.08em] text-navy-900">HALL SRC</b>Hall week starts Monday. Dues close Friday 5pm.
+        <!-- Product preview -->
+        <div class="lg:col-span-6" aria-hidden="true">
+          <div class="ks-browser">
+            <div class="flex items-center gap-1.5 border-b px-4 py-3" style="border-color:var(--ks-border)">
+              <span class="h-2.5 w-2.5 rounded-full bg-navy-200 dark:bg-white/15"></span><span class="h-2.5 w-2.5 rounded-full bg-navy-200 dark:bg-white/15"></span><span class="h-2.5 w-2.5 rounded-full bg-navy-200 dark:bg-white/15"></span>
+              <span class="ml-3 text-xs text-ink dark:text-slate-500">kebsend.com/dashboard</span>
+            </div>
+            <div class="space-y-4 p-4 sm:p-5">
+              <div class="grid grid-cols-3 gap-3">
+                <div class="rounded-lg border p-3" style="border-color:var(--ks-border)"><div class="text-[11px] text-ink dark:text-slate-400">SMS balance</div><div class="mt-1 text-lg font-semibold tracking-tight text-navy-900 dark:text-white">1,640</div></div>
+                <div class="rounded-lg border p-3" style="border-color:var(--ks-border)"><div class="text-[11px] text-ink dark:text-slate-400">Sent, 30 days</div><div class="mt-1 text-lg font-semibold tracking-tight text-navy-900 dark:text-white">18,452</div></div>
+                <div class="rounded-lg border p-3" style="border-color:var(--ks-border)"><div class="text-[11px] text-ink dark:text-slate-400">Sender IDs</div><div class="mt-1 text-lg font-semibold tracking-tight text-navy-900 dark:text-white">2</div></div>
+              </div>
+              <div class="rounded-lg border" style="border-color:var(--ks-border)">
+                <div class="grid grid-cols-[64px_1fr] gap-x-3 gap-y-2.5 border-b p-3.5 text-[13px]" style="border-color:var(--ks-border)">
+                  <span class="text-ink dark:text-slate-400">From</span><span class="font-mono font-semibold text-navy-900 dark:text-white">GLOWBEAUTY</span>
+                  <span class="text-ink dark:text-slate-400">To</span><span class="text-navy-900 dark:text-slate-200">customers.csv · <b>248 numbers</b></span>
+                </div>
+                <p class="p-3.5 text-[14px] leading-relaxed text-navy-800 dark:text-slate-300">Hi Esi, our Christmas sale starts Friday 9am at Osu. 20% off all skincare this weekend. Show this SMS at the counter.</p>
+                <div class="flex items-center justify-between gap-3 border-t px-3.5 py-3" style="border-color:var(--ks-border);background:var(--ks-subtle)">
+                  <span class="text-[13px] text-ink dark:text-slate-400"><b class="font-semibold text-navy-900 dark:text-white">248 credits</b> · GH₵ 12.40</span>
+                  <span class="rounded-lg bg-ember-500 px-3.5 py-2 text-[13px] font-semibold text-white dark:bg-ember-400 dark:text-night-950">Send to 248</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -170,7 +176,7 @@
     <!-- NETWORKS & PAYMENTS (rolling logos) -->
     <section class="border-y border-navy-900/5 bg-white py-8 dark:border-white/5 dark:bg-night-900" aria-labelledby="networks-title">
       <div class="ks-container mb-6 flex flex-col items-center justify-between gap-2 text-center md:flex-row md:text-left">
-        <h2 id="networks-title" class="text-base font-extrabold text-navy-900 sm:text-lg dark:text-white">Delivers to every network in Ghana</h2>
+        <h2 id="networks-title" class="text-base font-semibold text-navy-900 sm:text-lg dark:text-white">Delivers to every network in Ghana</h2>
         <p class="text-sm font-semibold text-ink dark:text-slate-400">MTN · Telecel · AirtelTigo · plus 190+ countries. Pay with MoMo or card.</p>
       </div>
       <div class="ks-marquee" role="presentation">
@@ -227,7 +233,7 @@
                     <div class="ks-sms">Akwaaba! New Ankara and kente prints just landed at our Makola shop. Show this SMS for 10% off until Saturday.</div>
                     <div class="ks-sms-time">Today 9:03 AM</div>
                     <div class="ks-sms">Hi Efua, your order #482 is ready for pickup. Balance due: GH₵ 350. You can pay with MoMo at the shop.</div>
-                    <div class="ks-sms-delivered">Sent to 2,450 customers · Delivered</div>
+                    <div class="ks-sms-delivered">Sent to 2,450 customers</div>
                   </div>
                   <div class="ks-sms-foot">You can't reply to this sender</div>
                 </div><div role="tabpanel" id="aud-panel-schools" aria-labelledby="aud-tab-schools" data-audience-panel="schools" class="ks-aud-panel hidden">
@@ -241,7 +247,7 @@
                     <div class="ks-sms">Dear Parent, second term fees of GH₵ 1,200 are due by 15th May. Kindly pay at the accounts office or via MoMo.</div>
                     <div class="ks-sms-time">Today 8:15 AM</div>
                     <div class="ks-sms">PTA meeting this Saturday, 10am at the assembly hall. Report cards will be given out after the meeting.</div>
-                    <div class="ks-sms-delivered">Sent to 860 parents · Delivered</div>
+                    <div class="ks-sms-delivered">Sent to 860 parents</div>
                   </div>
                   <div class="ks-sms-foot">You can't reply to this sender</div>
                 </div><div role="tabpanel" id="aud-panel-halls" aria-labelledby="aud-tab-halls" data-audience-panel="halls" class="ks-aud-panel hidden">
@@ -255,7 +261,7 @@
                     <div class="ks-sms">Hall Week starts Monday! Opening jama at the forecourt, 7pm. Wear your hall colours.</div>
                     <div class="ks-sms-time">Today 10:20 AM</div>
                     <div class="ks-sms">Reminder: hall dues close this Friday. Pay at the porters' lodge to avoid missing out on hall week items.</div>
-                    <div class="ks-sms-delivered">Sent to 1,900 residents · Delivered</div>
+                    <div class="ks-sms-delivered">Sent to 1,900 residents</div>
                   </div>
                   <div class="ks-sms-foot">You can't reply to this sender</div>
                 </div><div role="tabpanel" id="aud-panel-churches" aria-labelledby="aud-tab-churches" data-audience-panel="churches" class="ks-aud-panel hidden">
@@ -269,7 +275,7 @@
                     <div class="ks-sms">Afehyia pa! Join us tomorrow at 8:30am for our Thanksgiving service. Bring a friend along.</div>
                     <div class="ks-sms-time">Today 12:05 PM</div>
                     <div class="ks-sms">All-night prayer meeting this Friday from 9pm. Come and let us pray together. God bless you.</div>
-                    <div class="ks-sms-delivered">Sent to 1,120 members · Delivered</div>
+                    <div class="ks-sms-delivered">Sent to 1,120 members</div>
                   </div>
                   <div class="ks-sms-foot">You can't reply to this sender</div>
                 </div><div role="tabpanel" id="aud-panel-events" aria-labelledby="aud-tab-events" data-audience-panel="events" class="ks-aud-panel hidden">
@@ -283,7 +289,7 @@
                     <div class="ks-sms">Your Accra Fest ticket is confirmed. Ticket code: AF-2291. Show this SMS at the gate.</div>
                     <div class="ks-sms-time">Today 3:30 PM</div>
                     <div class="ks-sms">Gates open at 6pm tonight. Parking is full, so please use the shuttle from the Arts Centre.</div>
-                    <div class="ks-sms-delivered">Sent to 3,400 guests · Delivered</div>
+                    <div class="ks-sms-delivered">Sent to 3,400 guests</div>
                   </div>
                   <div class="ks-sms-foot">You can't reply to this sender</div>
                 </div><div role="tabpanel" id="aud-panel-ngos" aria-labelledby="aud-tab-ngos" data-audience-panel="ngos" class="ks-aud-panel hidden">
@@ -297,7 +303,7 @@
                     <div class="ks-sms">Free malaria and BP screening at the Madina community centre, Friday 8am to 2pm. Everyone is welcome.</div>
                     <div class="ks-sms-time">Today 11:45 AM</div>
                     <div class="ks-sms">Mosquito nets will be shared after the screening. Please come with your Ghana Card.</div>
-                    <div class="ks-sms-delivered">Sent to 5,000 residents · Delivered</div>
+                    <div class="ks-sms-delivered">Sent to 5,000 residents</div>
                   </div>
                   <div class="ks-sms-foot">You can't reply to this sender</div>
                 </div>
@@ -308,10 +314,9 @@
     </section>
 
     <!-- TRUSTED BY (rolling customer logos) -->
-    <section class="pb-16 sm:pb-24" aria-labelledby="trusted-title">
-      <div class="ks-container mb-8 text-center scroll-reveal">
-        <div class="ks-kicker mb-3">Trusted by</div>
-        <h2 id="trusted-title" class="text-2xl font-black tracking-tight text-navy-900 sm:text-3xl dark:text-white">Universities, halls and businesses across Ghana</h2>
+    <section class="py-10 sm:py-12" aria-labelledby="trusted-title">
+      <div class="ks-container mb-6 scroll-reveal">
+        <h2 id="trusted-title" class="text-lg font-semibold tracking-tight text-navy-900 dark:text-white">Trusted by universities, halls and businesses across Ghana</h2>
       </div>
       <div class="ks-marquee" role="presentation">
         <ul class="ks-marquee-track ks-marquee-reverse">
@@ -325,48 +330,48 @@
     <!-- HOW IT WORKS -->
     <section id="how" class="ks-section ks-cream-band">
       <div class="ks-container">
-        <div class="mx-auto mb-12 max-w-2xl text-center scroll-reveal">
+        <div class="mb-12 max-w-2xl scroll-reveal">
           <div class="ks-kicker mb-3">How it works</div>
           <h2 class="ks-h2">Start sending in three steps</h2>
         </div>
-        <ol class="grid gap-5 md:grid-cols-3">
-          <li class="ks-card relative p-7 scroll-reveal">
+        <ol class="grid gap-4 md:grid-cols-3">
+          <li class="ks-card relative p-5 scroll-reveal">
             <div class="ks-step-art" aria-hidden="true">
-              <div class="w-full max-w-[220px] rounded-2xl bg-white p-4 shadow-soft dark:bg-night-800">
-                <div class="mb-3 flex items-center gap-2"><img src="kebsend-icon.svg" alt="" class="h-6 w-6"><span class="text-xs font-extrabold text-navy-900 dark:text-white">Create account</span></div>
+              <div class="w-full max-w-[220px] rounded-xl bg-white p-4 shadow-soft dark:bg-night-800">
+                <div class="mb-3 flex items-center gap-2"><img src="kebsend-icon.svg" alt="" class="h-6 w-6"><span class="text-xs font-semibold text-navy-900 dark:text-white">Create account</span></div>
                 <div class="mb-2 h-7 rounded-lg border px-2 text-[11px] leading-7 text-ink" style="border-color:var(--ks-border)">Ama Mensah</div>
                 <div class="mb-3 h-7 rounded-lg border px-2 text-[11px] leading-7 text-ink" style="border-color:var(--ks-border)">024 400 0123</div>
                 <div class="h-7 rounded-lg bg-ember-500 text-center text-[11px] font-bold leading-7 text-white">Create free account</div>
               </div>
               <span class="ks-chip absolute -top-3 right-2 !px-3 !py-2 !text-xs"><span class="ks-chip-dot !h-6 !w-6 bg-teal-500 text-[11px]">✓</span>Verified</span>
             </div>
-            <span class="text-6xl font-black text-ember-500/20">01</span>
-            <h3 class="mt-2 text-xl font-extrabold text-navy-900 dark:text-white">Create your account</h3>
+            <span class="inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs font-medium text-ink dark:text-slate-400" style="border-color:var(--ks-border)">Step 1</span>
+            <h3 class="mt-3 text-lg font-semibold text-navy-900 dark:text-white">Create your account</h3>
             <p class="mt-2 text-ink dark:text-slate-300">Sign up with your email and phone. Verify with 6-digit OTP and top up with MoMo or card to start sending instantly.</p>
           </li>
-          <li class="ks-card relative p-7 scroll-reveal delay-100">
+          <li class="ks-card relative p-5 scroll-reveal delay-100">
             <div class="ks-step-art" aria-hidden="true">
-              <div class="w-full max-w-[220px] rounded-2xl bg-white p-4 shadow-soft dark:bg-night-800">
+              <div class="w-full max-w-[220px] rounded-xl bg-white p-4 shadow-soft dark:bg-night-800">
                 <div class="mb-3 flex items-center justify-between"><img src="logos/mtn.svg" alt="" class="h-7 w-auto"><span class="text-[11px] font-bold text-ink">MoMo payment</span></div>
                 <div class="text-[11px] font-semibold text-ink">Amount</div>
                 <div class="text-2xl font-black text-navy-900 dark:text-white">GH₵ 100.00</div>
                 <div class="mt-3 flex items-center gap-2 rounded-lg bg-teal-50 px-2 py-1.5 text-[11px] font-bold text-teal-700 dark:bg-teal-500/10 dark:text-teal-300"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg>2,000 credits added</div>
               </div>
             </div>
-            <span class="text-6xl font-black text-ember-500/20">02</span>
-            <h3 class="mt-2 text-xl font-extrabold text-navy-900 dark:text-white">Top up with MoMo or card</h3>
+            <span class="inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs font-medium text-ink dark:text-slate-400" style="border-color:var(--ks-border)">Step 2</span>
+            <h3 class="mt-3 text-lg font-semibold text-navy-900 dark:text-white">Top up with MoMo or card</h3>
             <p class="mt-2 text-ink dark:text-slate-300">Pay with MTN MoMo, Telecel Cash, AT Money, Visa or Mastercard. Credits land instantly.</p>
           </li>
-          <li class="ks-card relative p-7 scroll-reveal delay-200">
+          <li class="ks-card relative p-5 scroll-reveal delay-200">
             <div class="ks-step-art" aria-hidden="true">
               <div class="w-full max-w-[220px] space-y-2">
                 <div class="ks-bubble !py-2 !text-[12px]">Weekend sale starts Saturday! 20% off.</div>
                 <div class="ks-bubble ml-6 !py-2 !text-[12px]">Weekend sale starts Saturday! 20% off.</div>
-                <div class="flex items-center justify-between pl-1 text-[11px] font-bold"><span class="text-teal-600 dark:text-teal-400">✓ Delivered</span><span class="rounded-full bg-navy-900 px-2 py-0.5 text-white">1,240 sent</span></div>
+                <div class="flex items-center justify-between pl-1 text-[11px] font-bold"><span class="text-teal-600 dark:text-teal-400">✓ Sent</span><span class="rounded-full bg-navy-900 px-2 py-0.5 text-white">1,240 sent</span></div>
               </div>
             </div>
-            <span class="text-6xl font-black text-ember-500/20">03</span>
-            <h3 class="mt-2 text-xl font-extrabold text-navy-900 dark:text-white">Paste numbers and send</h3>
+            <span class="inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-xs font-medium text-ink dark:text-slate-400" style="border-color:var(--ks-border)">Step 3</span>
+            <h3 class="mt-3 text-lg font-semibold text-navy-900 dark:text-white">Paste numbers and send</h3>
             <p class="mt-2 text-ink dark:text-slate-300">Paste a list or upload a CSV, write your message, and hit send. Ghana numbers are formatted for you.</p>
           </li>
         </ol>
@@ -380,26 +385,26 @@
           <div class="ks-kicker mb-3">See it in action</div>
           <h2 class="ks-h2">Your whole campaign on one screen</h2>
           <p class="ks-lead mt-4">Pick your sender name, paste your list and write your message. You see the cost and a live preview before anything goes out.</p>
-          <ul class="mt-6 space-y-3 font-semibold text-navy-900 dark:text-slate-200">
-            <li class="flex gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-500/10 dark:text-teal-300"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>Repeated and invalid numbers are filtered out</li>
-            <li class="flex gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-500/10 dark:text-teal-300"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>Exact cost shown before you send</li>
-            <li class="flex gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-500/10 dark:text-teal-300"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>Works just as well on your phone</li>
+          <ul class="mt-6 space-y-3 text-[15px] font-medium text-navy-800 dark:text-slate-200">
+            <li class="flex gap-3"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-navy-900 text-white dark:bg-white dark:text-navy-900"><svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>Repeated and invalid numbers are filtered out</li>
+            <li class="flex gap-3"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-navy-900 text-white dark:bg-white dark:text-navy-900"><svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>Exact cost shown before you send</li>
+            <li class="flex gap-3"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-navy-900 text-white dark:bg-white dark:text-navy-900"><svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>Works just as well on your phone</li>
           </ul>
-          <button class="cta-gate-register ks-btn-primary btn-lg mt-8 h-14 rounded-2xl px-8">Try it free</button>
+          <button class="cta-gate-register ks-btn-primary mt-8 h-12 min-h-0 px-6">Try it free</button>
         </div>
 
         <div class="relative min-w-0 lg:col-span-8 scroll-reveal-right">
-          <figure class="mx-auto block w-[250px] overflow-hidden rounded-[2rem] border-[6px] border-navy-900 bg-white shadow-chip sm:hidden">
+          <figure class="mx-auto block w-[250px] overflow-hidden rounded-[1.6rem] border-[6px] border-navy-900 bg-white shadow-chip dark:border-night-800 sm:hidden">
             <img src="images/phone-send.jpg" alt="KebSEND on a phone: composing an SMS" class="block w-full" loading="lazy" width="780" height="1560" />
           </figure>
           <figure class="ks-browser hidden sm:block">
             <div class="flex items-center gap-1.5 border-b px-4 py-3" style="border-color:var(--ks-border)">
-              <span class="h-3 w-3 rounded-full bg-[#FF5F57]"></span><span class="h-3 w-3 rounded-full bg-[#FEBC2E]"></span><span class="h-3 w-3 rounded-full bg-[#28C840]"></span>
-              <span class="ml-3 hidden truncate rounded-full bg-cream-100 px-3 py-1 text-xs font-semibold text-ink sm:block dark:bg-night-900">kebsend · Send SMS</span>
+              <span class="h-2.5 w-2.5 rounded-full bg-navy-200 dark:bg-white/15"></span><span class="h-2.5 w-2.5 rounded-full bg-navy-200 dark:bg-white/15"></span><span class="h-2.5 w-2.5 rounded-full bg-navy-200 dark:bg-white/15"></span>
+              <span class="ml-3 hidden truncate text-xs text-ink sm:block dark:text-slate-500">kebsend · Send SMS</span>
             </div>
             <img src="images/dashboard-send.jpg" alt="KebSEND dashboard: composing an SMS to 5 customers with a live phone preview" class="block w-full" loading="lazy" width="1920" height="1230" />
           </figure>
-          <figure class="absolute -bottom-10 -left-6 hidden w-[200px] overflow-hidden rounded-[2rem] border-[6px] border-navy-900 bg-white shadow-chip xl:block">
+          <figure class="absolute -bottom-10 -left-6 hidden w-[200px] overflow-hidden rounded-[1.6rem] border-[6px] border-navy-900 bg-white shadow-chip dark:border-night-800 xl:block">
             <img src="images/phone-send.jpg" alt="KebSEND on a phone" class="block w-full" loading="lazy" width="780" height="1560" />
           </figure>
         </div>
@@ -409,29 +414,34 @@
     <!-- PRICING -->
     <section id="calculator" class="ks-section">
       <div class="ks-container">
-        <div class="mx-auto mb-12 max-w-2xl text-center scroll-reveal">
+        <div class="mb-12 max-w-2xl scroll-reveal">
           <div class="ks-kicker mb-3">Pricing</div>
           <h2 class="ks-h2">Simple prices. No monthly fees.</h2>
           <p class="ks-lead mt-4">Buy a credit package, or skip it and pay as you go: write your message, press Send, and pay for just that send.</p>
         </div>
 
-        <div class="mx-auto mb-12 grid max-w-3xl gap-4 sm:grid-cols-2">
-          <div class="ks-terra-band rounded-[2rem] p-8">
-            <div class="text-sm font-bold opacity-90">Every SMS in Ghana</div>
-            <div class="mt-1 whitespace-nowrap text-5xl font-extrabold tracking-tight sm:text-6xl">GH₵ 0.05</div>
-            <div class="mt-2 font-semibold opacity-90">Package or pay as you go</div>
+        <div class="mb-10 grid overflow-hidden rounded-xl border sm:grid-cols-3" style="border-color:var(--ks-border);background:var(--ks-surface)">
+          <div class="p-6 sm:p-7">
+            <div class="text-[13px] text-ink dark:text-slate-400">Every SMS in Ghana</div>
+            <div class="mt-2 whitespace-nowrap text-4xl font-semibold tracking-tight text-navy-900 dark:text-white">GH₵ 0.05</div>
+            <div class="mt-1.5 text-sm text-ink dark:text-slate-400">Package or pay as you go</div>
           </div>
-          <div class="ks-gold-band rounded-[2rem] p-8">
-            <div class="text-sm font-bold opacity-80">International</div>
-            <div class="mt-1 whitespace-nowrap text-5xl font-extrabold tracking-tight sm:text-6xl">GH₵ 0.08</div>
-            <div class="mt-2 font-semibold opacity-80">per SMS, 190+ countries</div>
+          <div class="border-t p-6 sm:border-l sm:border-t-0 sm:p-7" style="border-color:var(--ks-border)">
+            <div class="text-[13px] text-ink dark:text-slate-400">International</div>
+            <div class="mt-2 whitespace-nowrap text-4xl font-semibold tracking-tight text-navy-900 dark:text-white">GH₵ 0.08</div>
+            <div class="mt-1.5 text-sm text-ink dark:text-slate-400">per SMS, 190+ countries</div>
+          </div>
+          <div class="border-t p-6 sm:border-l sm:border-t-0 sm:p-7" style="border-color:var(--ks-border)">
+            <div class="text-[13px] text-ink dark:text-slate-400">Sender ID and monthly fee</div>
+            <div class="mt-2 whitespace-nowrap text-4xl font-semibold tracking-tight text-navy-900 dark:text-white">Free</div>
+            <div class="mt-1.5 text-sm text-ink dark:text-slate-400">You only pay for what you send</div>
           </div>
         </div>
 
         <div class="grid items-start gap-6 lg:grid-cols-12">
           <!-- Calculator -->
           <div class="ks-card p-6 sm:p-8 lg:col-span-7 scroll-reveal-left">
-            <h3 class="text-xl font-extrabold text-navy-900 dark:text-white">Cost calculator</h3>
+            <h3 class="text-lg font-semibold text-navy-900 dark:text-white">Cost calculator</h3>
             <p class="mt-1 text-sm text-ink dark:text-slate-400">See exactly what a campaign will cost before you send it.</p>
 
             <div class="mt-6 space-y-5">
@@ -457,7 +467,7 @@
               <div>
                 <div class="mb-1.5 flex items-center justify-between gap-2">
                   <label for="calc-message-input" class="ks-label mb-0">Your message</label>
-                  <span id="calc-encoding-type" class="badge badge-sm badge-outline text-blue-600 border-blue-600 font-mono">GSM-7 (Standard)</span>
+                  <span id="calc-encoding-type" class="rounded-md border px-2 py-0.5 font-mono text-[11px] text-ink dark:text-slate-400">GSM-7 (Standard)</span>
                 </div>
                 <textarea id="calc-message-input" rows="3" class="ks-textarea" placeholder="Type a message to see how many parts it uses...">Hello! Our monthly flash sale is live. Enjoy 20% off all orders today!</textarea>
                 <div class="mt-1.5 flex justify-between text-sm text-ink dark:text-slate-400">
@@ -466,7 +476,7 @@
                 </div>
               </div>
 
-              <div class="grid gap-3 rounded-2xl bg-cream-100 p-5 sm:grid-cols-3 dark:bg-night-900">
+              <div class="grid gap-3 rounded-lg border p-5 sm:grid-cols-3" style="border-color:var(--ks-border);background:var(--ks-subtle)">
                 <div>
                   <div class="ks-stat-label">Rate</div>
                   <div id="calc-rate-per-sms" class="mt-1 text-lg font-bold text-navy-900 dark:text-white">GH₵ 0.05 / SMS</div>
@@ -476,8 +486,8 @@
                   <div id="calc-unit-credits" class="mt-1 text-lg font-bold text-navy-900 dark:text-white">1,000 Units</div>
                 </div>
                 <div>
-                  <div class="ks-stat-label !text-ember-600 dark:!text-ember-400">Total cost</div>
-                  <div id="calc-total-cost" class="mt-0.5 text-3xl font-black text-ember-500">GH₵ 50.00</div>
+                  <div class="ks-stat-label">Total cost</div>
+                  <div id="calc-total-cost" class="mt-0.5 text-3xl font-semibold tracking-tight text-navy-900 dark:text-white">GH₵ 50.00</div>
                 </div>
               </div>
             </div>
@@ -485,22 +495,22 @@
 
           <!-- MoMo card -->
           <div class="space-y-6 lg:col-span-5 scroll-reveal-right">
-            <div class="ks-navy-band overflow-hidden rounded-[2rem] p-7 text-white">
-              <h3 class="text-2xl font-extrabold">Top up in seconds</h3>
-              <p class="mt-2 leading-relaxed text-blue-100">Pay with MTN MoMo, Telecel Cash, AT Money, Visa or Mastercard. Your credits are added the moment payment goes through.</p>
-              <div class="mt-5 flex flex-wrap gap-2 text-xs font-bold">
-                <span class="rounded-full bg-white/10 px-3 py-1.5">MTN MoMo</span>
-                <span class="rounded-full bg-white/10 px-3 py-1.5">Telecel Cash</span>
-                <span class="rounded-full bg-white/10 px-3 py-1.5">AT Money</span>
-                <span class="rounded-full bg-white/10 px-3 py-1.5">Visa / Mastercard</span>
+            <div class="ks-card p-6">
+              <h3 class="text-lg font-semibold text-navy-900 dark:text-white">Top up in seconds</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-ink dark:text-slate-300">Pay with MTN MoMo, Telecel Cash, AT Money, Visa or Mastercard. Your credits are added the moment payment goes through.</p>
+              <div class="mt-4 flex flex-wrap gap-2 text-xs">
+                <span class="rounded-md border px-2.5 py-1 font-medium text-navy-700 dark:text-slate-300" style="border-color:var(--ks-border)">MTN MoMo</span>
+                <span class="rounded-md border px-2.5 py-1 font-medium text-navy-700 dark:text-slate-300" style="border-color:var(--ks-border)">Telecel Cash</span>
+                <span class="rounded-md border px-2.5 py-1 font-medium text-navy-700 dark:text-slate-300" style="border-color:var(--ks-border)">AT Money</span>
+                <span class="rounded-md border px-2.5 py-1 font-medium text-navy-700 dark:text-slate-300" style="border-color:var(--ks-border)">Visa / Mastercard</span>
               </div>
             </div>
             <div class="ks-card p-6">
-              <h4 class="font-extrabold text-navy-900 dark:text-white">No package? Pay as you go</h4>
+              <h4 class="font-semibold text-navy-900 dark:text-white">No package? Pay as you go</h4>
               <p class="mt-1.5 text-sm leading-relaxed text-ink dark:text-slate-300">Write your message and press Send. We work out the cost the normal way (people × SMS parts × GH₵ 0.05), you pay that with MoMo or card, and it goes out the moment payment is confirmed. Any credits you already have are used first. Sending through the API needs a package.</p>
             </div>
             <div class="ks-card p-6">
-              <h4 class="font-extrabold text-navy-900 dark:text-white">What counts as one SMS?</h4>
+              <h4 class="font-semibold text-navy-900 dark:text-white">What counts as one SMS?</h4>
               <p class="mt-1.5 text-sm leading-relaxed text-ink dark:text-slate-300">Up to 160 normal characters is one part. Emoji or special characters drop that to 70. Longer messages are split into parts, and each part uses one credit.</p>
             </div>
           </div>
@@ -509,7 +519,7 @@
         <!-- Top-up plans -->
         <div class="mt-16">
           <div class="mb-6 flex flex-col justify-between gap-1 sm:flex-row sm:items-end">
-            <h3 class="text-2xl font-extrabold text-navy-900 dark:text-white">Credit bundles</h3>
+            <h3 class="text-xl font-semibold tracking-tight text-navy-900 dark:text-white">Credit bundles</h3>
             <span class="text-sm font-semibold text-ink dark:text-slate-400">Secured by Paystack</span>
           </div>
           <div id="plans-grid-container" class="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
@@ -527,21 +537,21 @@
             <div class="ks-kicker mb-3">New · KebSEND Email</div>
             <h2 class="ks-h2">Email from the same account</h2>
             <p class="ks-lead mt-4">Send login codes and receipts from your app, or a newsletter to your whole customer list. Same sign-in, same Paystack checkout. Email credits are bought separately from SMS credits, so each one has its own budget.</p>
-            <ul class="mt-6 space-y-3 font-semibold text-navy-900 dark:text-slate-200">
-              <li class="flex gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-500/10 dark:text-teal-300"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>Send from you@mail.kebsend.com today, or from your own domain</li>
-              <li class="flex gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-500/10 dark:text-teal-300"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>A delivery log for every email, so you see what arrived and what bounced</li>
-              <li class="flex gap-3"><span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-teal-50 text-teal-600 dark:bg-teal-500/10 dark:text-teal-300"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>Unsubscribes and bounced addresses are skipped for you, free</li>
+            <ul class="mt-6 space-y-3 text-[15px] font-medium text-navy-800 dark:text-slate-200">
+              <li class="flex gap-3"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-navy-900 text-white dark:bg-white dark:text-navy-900"><svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>Send from you@mail.kebsend.com today, or from your own domain</li>
+              <li class="flex gap-3"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-navy-900 text-white dark:bg-white dark:text-navy-900"><svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>A delivery log for every email, so you see what arrived and what bounced</li>
+              <li class="flex gap-3"><span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md bg-navy-900 text-white dark:bg-white dark:text-navy-900"><svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span>Unsubscribes and bounced addresses are skipped for you, free</li>
             </ul>
             <div class="mt-8 flex flex-wrap gap-3">
-              <button class="cta-gate-register ks-btn-primary btn-lg h-14 rounded-2xl px-8">Start sending email</button>
-              <a href="#email-pricing" class="ks-btn-ghost btn-lg h-14 rounded-2xl px-6">See email prices</a>
+              <button class="cta-gate-register ks-btn-primary h-12 min-h-0 px-6">Start sending email</button>
+              <a href="#email-pricing" class="ks-btn-ghost h-12 min-h-0 px-6">See email prices</a>
             </div>
           </div>
           <div class="relative min-w-0 lg:col-span-7 scroll-reveal-right">
             <figure class="ks-browser">
               <div class="flex items-center gap-1.5 border-b px-4 py-3" style="border-color:var(--ks-border)">
-                <span class="h-3 w-3 rounded-full bg-[#FF5F57]"></span><span class="h-3 w-3 rounded-full bg-[#FEBC2E]"></span><span class="h-3 w-3 rounded-full bg-[#28C840]"></span>
-                <span class="ml-3 hidden truncate rounded-full bg-cream-100 px-3 py-1 text-xs font-semibold text-ink sm:block dark:bg-night-900">kebsend · Send email</span>
+                <span class="h-2.5 w-2.5 rounded-full bg-navy-200 dark:bg-white/15"></span><span class="h-2.5 w-2.5 rounded-full bg-navy-200 dark:bg-white/15"></span><span class="h-2.5 w-2.5 rounded-full bg-navy-200 dark:bg-white/15"></span>
+                <span class="ml-3 hidden truncate text-xs text-ink sm:block dark:text-slate-500">kebsend · Send email</span>
               </div>
               <img src="images/email-dashboard.jpg" alt="KebSEND Email dashboard: writing a newsletter with a live inbox preview" class="block w-full" loading="lazy" width="1920" height="1230" />
             </figure>
@@ -551,7 +561,7 @@
         <div id="email-pricing" class="mt-20 scroll-mt-24">
           <div class="mb-6 flex flex-col justify-between gap-1 sm:flex-row sm:items-end">
             <div>
-              <h3 class="text-2xl font-extrabold text-navy-900 dark:text-white">Email prices</h3>
+              <h3 class="text-xl font-semibold tracking-tight text-navy-900 dark:text-white">Email prices</h3>
               <p class="mt-1 text-sm text-ink dark:text-slate-400">One credit sends one email to one person. No monthly fee, and credits don't expire. No package? Pay as you go from the dashboard; the API uses package credits.</p>
             </div>
             <span class="text-sm font-semibold text-ink dark:text-slate-400">Secured by Paystack</span>
@@ -559,60 +569,60 @@
           <div class="grid gap-6 lg:grid-cols-2">
           <div class="ks-card p-6 sm:p-8">
             <div class="flex items-baseline justify-between gap-3">
-              <h3 class="text-xl font-extrabold text-navy-900 dark:text-white">Transactional email</h3>
+              <h3 class="text-lg font-semibold text-navy-900 dark:text-white">Transactional email</h3>
               <span class="text-sm font-semibold text-ink dark:text-slate-400">per pack</span>
             </div>
             <p class="mt-1 text-sm text-ink dark:text-slate-400">OTPs, verification codes, password resets and receipts, sent from your app through our API. Always sent first.</p>
             <div id="email-prices-transactional" class="mt-5 divide-y divide-navy-900/5 dark:divide-white/5">
               <div class="flex items-center justify-between gap-3 py-3">
-                <div><span class="text-lg font-black text-navy-900 dark:text-white">1,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
-                <div class="text-right"><div class="text-lg font-black text-navy-900 dark:text-white">GH₵ 30</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.030 each</div></div>
+                <div><span class="text-base font-semibold text-navy-900 dark:text-white">1,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
+                <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ 30</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.030 each</div></div>
               </div>
               <div class="flex items-center justify-between gap-3 py-3">
-                <div><span class="text-lg font-black text-navy-900 dark:text-white">5,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
-                <div class="text-right"><div class="text-lg font-black text-navy-900 dark:text-white">GH₵ 125</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.025 each</div></div>
+                <div><span class="text-base font-semibold text-navy-900 dark:text-white">5,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
+                <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ 125</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.025 each</div></div>
               </div>
               <div class="flex items-center justify-between gap-3 py-3">
-                <div><span class="text-lg font-black text-navy-900 dark:text-white">20,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span> <span class="ml-1 rounded-full bg-ember-500 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-white">Popular</span></div>
-                <div class="text-right"><div class="text-lg font-black text-navy-900 dark:text-white">GH₵ 400</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.020 each</div></div>
+                <div><span class="text-base font-semibold text-navy-900 dark:text-white">20,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span> <span class="ml-1 rounded-full bg-ember-500 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-white">Popular</span></div>
+                <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ 400</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.020 each</div></div>
               </div>
               <div class="flex items-center justify-between gap-3 py-3">
-                <div><span class="text-lg font-black text-navy-900 dark:text-white">100,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
-                <div class="text-right"><div class="text-lg font-black text-navy-900 dark:text-white">GH₵ 1,500</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.015 each</div></div>
+                <div><span class="text-base font-semibold text-navy-900 dark:text-white">100,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
+                <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ 1,500</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.015 each</div></div>
               </div>
             </div>
-            <div class="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-ember-50/60 px-4 py-3 dark:bg-ember-500/10">
-              <div><span class="font-black text-navy-900 dark:text-white">Pay as you go</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">no package, pay when you send</span></div>
-              <div class="text-right"><div class="text-lg font-black text-ember-600 dark:text-ember-300">GH₵ 0.04</div><div class="text-xs text-ink dark:text-slate-400">each</div></div>
+            <div class="mt-3 flex items-center justify-between gap-3 rounded-lg border px-4 py-3" style="border-color:var(--ks-border);background:var(--ks-subtle)">
+              <div><span class="font-semibold text-navy-900 dark:text-white">Pay as you go</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">no package, pay when you send</span></div>
+              <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ 0.04</div><div class="text-xs text-ink dark:text-slate-400">each</div></div>
             </div>
           </div>
           <div class="ks-card p-6 sm:p-8">
             <div class="flex items-baseline justify-between gap-3">
-              <h3 class="text-xl font-extrabold text-navy-900 dark:text-white">Marketing email</h3>
+              <h3 class="text-lg font-semibold text-navy-900 dark:text-white">Marketing email</h3>
               <span class="text-sm font-semibold text-ink dark:text-slate-400">per pack</span>
             </div>
             <p class="mt-1 text-sm text-ink dark:text-slate-400">Newsletters, promotions and announcements. Paste or upload your list; each person gets their own copy with an unsubscribe link.</p>
             <div id="email-prices-marketing" class="mt-5 divide-y divide-navy-900/5 dark:divide-white/5">
               <div class="flex items-center justify-between gap-3 py-3">
-                <div><span class="text-lg font-black text-navy-900 dark:text-white">2,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
-                <div class="text-right"><div class="text-lg font-black text-navy-900 dark:text-white">GH₵ 40</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.020 each</div></div>
+                <div><span class="text-base font-semibold text-navy-900 dark:text-white">2,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
+                <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ 40</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.020 each</div></div>
               </div>
               <div class="flex items-center justify-between gap-3 py-3">
-                <div><span class="text-lg font-black text-navy-900 dark:text-white">10,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
-                <div class="text-right"><div class="text-lg font-black text-navy-900 dark:text-white">GH₵ 160</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.016 each</div></div>
+                <div><span class="text-base font-semibold text-navy-900 dark:text-white">10,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
+                <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ 160</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.016 each</div></div>
               </div>
               <div class="flex items-center justify-between gap-3 py-3">
-                <div><span class="text-lg font-black text-navy-900 dark:text-white">50,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span> <span class="ml-1 rounded-full bg-ember-500 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-white">Popular</span></div>
-                <div class="text-right"><div class="text-lg font-black text-navy-900 dark:text-white">GH₵ 700</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.014 each</div></div>
+                <div><span class="text-base font-semibold text-navy-900 dark:text-white">50,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span> <span class="ml-1 rounded-full bg-ember-500 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-white">Popular</span></div>
+                <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ 700</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.014 each</div></div>
               </div>
               <div class="flex items-center justify-between gap-3 py-3">
-                <div><span class="text-lg font-black text-navy-900 dark:text-white">200,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
-                <div class="text-right"><div class="text-lg font-black text-navy-900 dark:text-white">GH₵ 2,600</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.013 each</div></div>
+                <div><span class="text-base font-semibold text-navy-900 dark:text-white">200,000</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span></div>
+                <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ 2,600</div><div class="text-xs text-ink dark:text-slate-400">GH₵ 0.013 each</div></div>
               </div>
             </div>
-            <div class="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-ember-50/60 px-4 py-3 dark:bg-ember-500/10">
-              <div><span class="font-black text-navy-900 dark:text-white">Pay as you go</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">no package, pay when you send</span></div>
-              <div class="text-right"><div class="text-lg font-black text-ember-600 dark:text-ember-300">GH₵ 0.03</div><div class="text-xs text-ink dark:text-slate-400">each</div></div>
+            <div class="mt-3 flex items-center justify-between gap-3 rounded-lg border px-4 py-3" style="border-color:var(--ks-border);background:var(--ks-subtle)">
+              <div><span class="font-semibold text-navy-900 dark:text-white">Pay as you go</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">no package, pay when you send</span></div>
+              <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ 0.03</div><div class="text-xs text-ink dark:text-slate-400">each</div></div>
             </div>
           </div>
           </div>
@@ -623,35 +633,35 @@
     <!-- THREE WAYS TO SEND -->
     <section id="web-sms-preview" class="ks-section ks-cream-band">
       <div class="ks-container">
-        <div class="mx-auto mb-12 max-w-2xl text-center scroll-reveal">
+        <div class="mb-12 max-w-2xl scroll-reveal">
           <div class="ks-kicker mb-3">Send your way</div>
           <h2 class="ks-h2">Three ways to send</h2>
           <p class="ks-lead mt-4">Use the dashboard, chat with our Telegram bot, or plug KebSEND into your own app.</p>
         </div>
-        <div class="grid gap-5 md:grid-cols-3">
-          <article class="ks-card ks-card-hover flex flex-col p-7 scroll-reveal">
-            <div class="mb-6 h-[190px] overflow-hidden rounded-2xl border border-[#E6D6BF] bg-cream-100 p-4 dark:border-white/10 dark:bg-night-900" aria-hidden="true"><div class="rounded-xl border border-[#E6D6BF] bg-white p-3 text-xs text-[#1D1A16]"><div class="text-[13px] font-extrabold text-navy-900">Send SMS</div><div class="mt-2 text-[11px] text-ink">From</div><div class="rounded-md border border-[#E6D6BF] px-2 py-1 font-bold">MYSHOP</div><div class="mt-1.5 text-[11px] text-ink">To</div><div class="rounded-md border border-[#E6D6BF] px-2 py-1 font-mono text-[11px]">0244123456, 0501234567…</div><div class="mt-2.5 flex items-center justify-between"><span class="font-extrabold text-ember-500">Cost: 1,240 credits</span><span class="rounded-full bg-ember-500 px-3 py-1 font-bold text-white">Send</span></div></div></div>
-            <h3 class="text-xl font-extrabold text-navy-900 dark:text-white">Web dashboard</h3>
+        <div class="grid overflow-hidden rounded-xl border md:grid-cols-3" style="border-color:var(--ks-border);background:var(--ks-surface)">
+          <article class="flex flex-col p-6 sm:p-7 scroll-reveal">
+            <div class="mb-6 h-[190px] overflow-hidden rounded-xl border border-navy-200 bg-cream-100 p-4 dark:border-white/10 dark:bg-night-900" aria-hidden="true"><div class="rounded-xl border border-navy-200 bg-white p-3 text-xs text-[#1D1A16]"><div class="text-[13px] font-semibold text-navy-900">Send SMS</div><div class="mt-2 text-[11px] text-ink">From</div><div class="rounded-md border border-navy-200 px-2 py-1 font-bold">MYSHOP</div><div class="mt-1.5 text-[11px] text-ink">To</div><div class="rounded-md border border-navy-200 px-2 py-1 font-mono text-[11px]">0244123456, 0501234567…</div><div class="mt-2.5 flex items-center justify-between"><span class="font-extrabold text-ember-500">Cost: 1,240 credits</span><span class="rounded-full bg-ember-500 px-3 py-1 font-bold text-white">Send</span></div></div></div>
+            <h3 class="text-lg font-semibold text-navy-900 dark:text-white">Web dashboard</h3>
             <p class="mt-2 flex-1 text-ink dark:text-slate-300">Paste numbers or upload a CSV, see the cost before you send, and track every message in your history.</p>
-            <button class="cta-gate-register mt-6 self-start font-bold text-ember-600 hover:underline dark:text-ember-400">Create free account →</button>
+            <button class="cta-gate-register mt-5 self-start text-sm font-semibold text-navy-900 hover:underline dark:text-white">Create free account →</button>
           </article>
-          <article class="ks-card ks-card-hover flex flex-col p-7 scroll-reveal delay-100">
-            <div class="mb-6 h-[190px] overflow-hidden rounded-2xl border border-[#E6D6BF] bg-cream-100 p-4 dark:border-white/10 dark:bg-night-900" aria-hidden="true"><div class="flex flex-col gap-2 text-xs"><div class="self-end rounded-xl rounded-br-sm bg-[#DCF3D0] px-3 py-1.5 text-[#1D1A16]">customers.csv</div><div class="max-w-[85%] self-start rounded-xl rounded-bl-sm bg-white px-3 py-1.5 text-[#1D1A16]">Found 1,240 numbers. Now type your message.</div><div class="max-w-[85%] self-end rounded-xl rounded-br-sm bg-[#DCF3D0] px-3 py-1.5 text-[#1D1A16]">Weekend sale! 20% off all shoes at our Osu shop.</div><div class="self-start rounded-xl rounded-bl-sm bg-white px-3 py-1.5 font-semibold text-navy-900">Sent to 1,240 people</div></div></div>
-            <h3 class="text-xl font-extrabold text-navy-900 dark:text-white">Telegram bot</h3>
+          <article class="flex flex-col border-t p-6 sm:p-7 md:border-l md:border-t-0 scroll-reveal delay-100" style="border-color:var(--ks-border)">
+            <div class="mb-6 h-[190px] overflow-hidden rounded-xl border border-navy-200 bg-cream-100 p-4 dark:border-white/10 dark:bg-night-900" aria-hidden="true"><div class="flex flex-col gap-2 text-xs"><div class="self-end rounded-xl rounded-br-sm bg-[#DCF3D0] px-3 py-1.5 text-[#1D1A16]">customers.csv</div><div class="max-w-[85%] self-start rounded-xl rounded-bl-sm bg-white px-3 py-1.5 text-[#1D1A16]">Found 1,240 numbers. Now type your message.</div><div class="max-w-[85%] self-end rounded-xl rounded-br-sm bg-[#DCF3D0] px-3 py-1.5 text-[#1D1A16]">Weekend sale! 20% off all shoes at our Osu shop.</div><div class="self-start rounded-xl rounded-bl-sm bg-white px-3 py-1.5 font-semibold text-navy-900">Sent to 1,240 people</div></div></div>
+            <h3 class="text-lg font-semibold text-navy-900 dark:text-white">Telegram bot</h3>
             <p class="mt-2 flex-1 text-ink dark:text-slate-300">Send bulk SMS straight from a Telegram chat on your phone. Upload contacts, type your message, pay with MoMo.</p>
-            <a href="https://t.me/textorasmsbot" target="_blank" rel="noopener" class="mt-6 self-start font-bold text-ember-600 hover:underline dark:text-ember-400">Open the bot →</a>
+            <a href="https://t.me/textorasmsbot" target="_blank" rel="noopener" class="mt-5 self-start text-sm font-semibold text-navy-900 hover:underline dark:text-white">Open the bot →</a>
           </article>
-          <article class="ks-card ks-card-hover flex flex-col p-7 scroll-reveal delay-200">
-            <div class="mb-6 h-[190px] overflow-hidden rounded-2xl border border-[#E6D6BF] bg-cream-100 p-4 dark:border-white/10 dark:bg-night-900" aria-hidden="true"><pre class="font-mono text-[11.5px] leading-relaxed text-navy-900 dark:text-cream-100"><span class="font-bold text-ember-500">POST</span> /api/v1/send-sms
+          <article class="flex flex-col border-t p-6 sm:p-7 md:border-l md:border-t-0 scroll-reveal delay-200" style="border-color:var(--ks-border)">
+            <div class="mb-6 h-[190px] overflow-hidden rounded-xl border border-navy-200 bg-cream-100 p-4 dark:border-white/10 dark:bg-night-900" aria-hidden="true"><pre class="font-mono text-[11.5px] leading-relaxed text-navy-900 dark:text-cream-100"><span class="font-bold text-ember-500">POST</span> /api/v1/send-sms
 {
   "to": "0244123456",
   "message": "Your code is 4821",
   "senderId": "MYSHOP"
 }
 <span class="font-bold text-teal-600">200 OK · 1 credit used</span></pre></div>
-            <h3 class="text-xl font-extrabold text-navy-900 dark:text-white">Developer API</h3>
+            <h3 class="text-lg font-semibold text-navy-900 dark:text-white">Developer API</h3>
             <p class="mt-2 flex-1 text-ink dark:text-slate-300">Send OTPs, receipts and alerts from your own website or app with a simple REST API.</p>
-            <a href="#api-docs-preview" class="mt-6 self-start font-bold text-ember-600 hover:underline dark:text-ember-400">See the API →</a>
+            <a href="#api-docs-preview" class="mt-5 self-start text-sm font-semibold text-navy-900 hover:underline dark:text-white">See the API →</a>
           </article>
         </div>
       </div>
@@ -668,7 +678,7 @@
           <div class="ks-card mt-8 p-6">
             <label for="sid-validator-input" class="ks-label">Check if your name will work</label>
             <input id="sid-validator-input" type="text" maxlength="15" placeholder="e.g. MYSHOP" class="ks-input text-lg font-bold uppercase tracking-wider">
-            <div class="mt-4 rounded-2xl bg-cream-100 p-4 dark:bg-night-900">
+            <div class="mt-4 rounded-lg border p-4" style="border-color:var(--ks-border);background:var(--ks-subtle)">
               <div class="mb-2 flex items-center justify-between gap-2">
                 <span class="text-sm font-semibold text-ink dark:text-slate-400">Result</span>
                 <span id="sid-status-badge" class="badge badge-sm badge-neutral font-mono">Awaiting input</span>
@@ -688,14 +698,14 @@
               <div class="mb-5 flex items-center gap-3 border-b border-navy-900/5 pb-3 dark:border-white/10">
                 <span class="grid h-10 w-10 place-items-center rounded-full bg-navy-900 text-sm font-black text-white">MS</span>
                 <div>
-                  <div class="font-extrabold text-navy-900 dark:text-white">MYSHOP</div>
+                  <div class="font-semibold text-navy-900 dark:text-white">MYSHOP</div>
                   <div class="text-xs text-ink dark:text-slate-400">Text message</div>
                 </div>
               </div>
               <div class="space-y-3">
                 <p class="ks-bubble">Hi Ama, your order #2041 is ready for pickup at our Osu branch. Thank you for shopping with us!</p>
                 <p class="ks-bubble">Weekend special: buy 2, get 1 free on all shoes. Valid till Sunday.</p>
-                <div class="pl-1 text-xs font-semibold text-teal-600 dark:text-teal-400">✓ Delivered</div>
+                <div class="pl-1 text-xs font-semibold text-teal-600 dark:text-teal-400">✓ Sent</div>
               </div>
             </div>
           </div>
@@ -704,25 +714,25 @@
     </section>
 
     <!-- DEVELOPER API -->
-    <section id="api-docs-preview" class="ks-section bg-night-950 text-white">
+    <section id="api-docs-preview" class="ks-section bg-[#0F0F12] text-white dark:bg-night-900">
       <div class="ks-container grid items-start gap-10 lg:grid-cols-12">
         <div class="min-w-0 lg:col-span-5 scroll-reveal-left">
           <div class="ks-kicker mb-3 !text-ember-400">For developers</div>
-          <h2 class="text-3xl font-black leading-[1.05] tracking-tight sm:text-5xl">An SMS API that just works</h2>
+          <h2 class="text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">An SMS API that just works</h2>
           <p class="mt-4 text-lg leading-relaxed text-slate-300">Send OTPs, transaction alerts and notifications, and check your balance, with a few lines of code.</p>
           <ul class="mt-6 space-y-3 text-slate-200">
             <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12l5 5L20 7"/></svg>Create API keys from your dashboard in one click</li>
             <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12l5 5L20 7"/></svg>Same prices as the dashboard, same wallet</li>
             <li class="flex gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12l5 5L20 7"/></svg>Ghana numbers like 024… are converted to 23324… for you</li>
           </ul>
-          <button class="cta-gate-register ks-btn-primary btn-lg mt-8 h-14 rounded-2xl px-8">Get your API key</button>
+          <button class="cta-gate-register ks-btn-primary mt-8 h-12 min-h-0 px-6">Get your API key</button>
         </div>
 
         <div class="min-w-0 lg:col-span-7 scroll-reveal-right">
           <div class="code-dark-box overflow-hidden shadow-2xl">
             <div class="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-3 sm:px-4">
               <div class="flex min-w-0 items-center gap-1 overflow-x-auto no-scrollbar" role="tablist">
-                <button class="api-lang-tab tab tab-sm shrink-0 rounded-lg font-mono font-bold tab-active bg-blue-600 text-white" data-lang="curl">cURL</button>
+                <button class="api-lang-tab tab tab-sm shrink-0 rounded-lg font-mono font-bold tab-active bg-white/10 text-white" data-lang="curl">cURL</button>
                 <button class="api-lang-tab tab tab-sm shrink-0 rounded-lg font-mono font-bold text-slate-400 hover:text-white" data-lang="js">Node.js</button>
                 <button class="api-lang-tab tab tab-sm shrink-0 rounded-lg font-mono font-bold text-slate-400 hover:text-white" data-lang="python">Python</button>
                 <button class="api-lang-tab tab tab-sm shrink-0 rounded-lg font-mono font-bold text-slate-400 hover:text-white" data-lang="php">PHP</button>
@@ -786,7 +796,7 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
     <!-- FAQ -->
     <section id="faq" class="ks-section">
       <div class="ks-container max-w-3xl">
-        <div class="mb-10 text-center scroll-reveal">
+        <div class="mb-10 scroll-reveal">
           <div class="ks-kicker mb-3">FAQ</div>
           <h2 class="ks-h2">Questions people ask</h2>
         </div>
@@ -831,29 +841,29 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
     <section id="docs-preview" class="ks-terra-band py-16 sm:py-24">
       <div class="ks-container grid items-start gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
         <div>
-          <p class="text-sm font-bold uppercase tracking-[0.12em] text-cream-200">Get started</p>
-          <h2 class="mt-2 text-4xl font-extrabold leading-[1] tracking-tight text-white sm:text-6xl">Questions? Call us. We pick up.</h2>
-          <p class="mt-5 max-w-xl text-lg text-cream-100">Opening an account is free. Buy a package at GH₵ 0.05 per SMS, or pay as you go when you send. Either way you pay with MoMo or card, only for what you send. Questions about sender IDs or importing your contact list? Call or WhatsApp us and we&rsquo;ll walk you through it.</p>
+          <p class="text-sm font-semibold text-ember-400">Get started</p>
+          <h2 class="mt-2 text-4xl font-semibold leading-[1.04] tracking-tight text-white sm:text-5xl">Questions? Call us. We pick up.</h2>
+          <p class="mt-5 max-w-xl text-lg text-slate-300">Opening an account is free. Buy a package at GH₵ 0.05 per SMS, or pay as you go when you send. Either way you pay with MoMo or card, only for what you send. Questions about sender IDs or importing your contact list? Call or WhatsApp us and we&rsquo;ll walk you through it.</p>
           <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-            <button class="cta-gate-register btn btn-lg h-14 rounded-full border-none bg-navy-900 px-8 font-bold text-white hover:bg-navy-950">Create free account</button>
-            <a href="#calculator" class="btn btn-lg h-14 rounded-full border-2 border-white bg-transparent px-6 font-bold text-white shadow-none hover:bg-white hover:text-ember-600">See pricing</a>
+            <button class="cta-gate-register ks-btn-primary h-12 min-h-0 px-6">Create free account</button>
+            <a href="#calculator" class="btn h-12 min-h-0 rounded-lg border border-white/20 bg-white/5 px-6 font-semibold text-white shadow-none hover:border-white/40 hover:bg-white/10">See pricing</a>
           </div>
         </div>
         <div class="ks-contact-card">
           <p class="text-sm font-semibold text-ink dark:text-slate-400">Talk to the KebSEND team</p>
           <a href="tel:+233201534816" class="ks-contact-row">
             <span class="ks-contact-ic bg-navy-900/5 text-navy-900 dark:bg-white/10 dark:text-white" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
-            <span class="min-w-0 flex-1"><span class="block text-sm text-ink dark:text-slate-400">Call us</span><span class="block text-xl font-extrabold tracking-tight text-navy-900 dark:text-white">020 153 4816</span></span>
+            <span class="min-w-0 flex-1"><span class="block text-sm text-ink dark:text-slate-400">Call us</span><span class="block text-lg font-semibold tracking-tight text-navy-900 dark:text-white">020 153 4816</span></span>
             <span class="ks-contact-go" aria-hidden="true">&rarr;</span>
           </a>
           <a href="https://wa.me/233201534816" target="_blank" rel="noopener" class="ks-contact-row">
             <span class="ks-contact-ic bg-[#25D366]/15 text-[#128C7E]" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.8-.7 2-1.5.2-.7.2-1.4.2-1.5-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg></span>
-            <span class="min-w-0 flex-1"><span class="block text-sm text-ink dark:text-slate-400">WhatsApp</span><span class="block text-lg font-bold text-navy-900 dark:text-white">Chat on WhatsApp</span></span>
+            <span class="min-w-0 flex-1"><span class="block text-sm text-ink dark:text-slate-400">WhatsApp</span><span class="block text-base font-semibold text-navy-900 dark:text-white">Chat on WhatsApp</span></span>
             <span class="ks-contact-go" aria-hidden="true">&rarr;</span>
           </a>
           <a href="https://t.me/textorasmsbot" target="_blank" rel="noopener" class="ks-contact-row">
             <span class="ks-contact-ic bg-[#229ED9]/15 text-[#229ED9]" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" class="h-5 w-5"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.5-.6-.2L6.1 13 1.3 11.5c-1-.3-1.1-1 .2-1.5L20.5 2.7c.9-.3 1.7.2 1.4 1.6z"/></svg></span>
-            <span class="min-w-0 flex-1"><span class="block text-sm text-ink dark:text-slate-400">Telegram</span><span class="block text-lg font-bold text-navy-900 dark:text-white">Use our SMS bot</span></span>
+            <span class="min-w-0 flex-1"><span class="block text-sm text-ink dark:text-slate-400">Telegram</span><span class="block text-base font-semibold text-navy-900 dark:text-white">Use our SMS bot</span></span>
             <span class="ks-contact-go" aria-hidden="true">&rarr;</span>
           </a>
         </div>
@@ -867,26 +877,27 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
         <div class="space-y-3 lg:col-span-2">
           <div class="flex items-center gap-2.5">
             <img src="kebsend-icon.svg" alt="" class="h-9 w-9" />
-            <div class="text-xl font-black tracking-tight"><span class="text-navy-900 dark:text-white">Keb</span><span class="text-ember-500">SEND</span></div>
+            <div class="text-lg font-semibold tracking-tight"><span class="text-navy-900 dark:text-white">Keb</span><span class="text-ember-500">SEND</span></div>
           </div>
-          <p class="max-w-sm text-sm leading-relaxed text-ink dark:text-slate-400">Bulk SMS for Ghana. Send promotions, alerts and reminders to thousands of people in seconds.</p>
+          <p class="max-w-sm text-sm leading-relaxed text-ink dark:text-slate-400">Bulk SMS and email for Ghana. Send promotions, alerts and reminders to thousands of people in seconds.</p>
+          <p class="text-sm text-ink dark:text-slate-400">kebsend.com · email.kebsend.com · 020 153 4816</p>
         </div>
         <div>
-          <div class="mb-3 text-sm font-extrabold text-navy-900 dark:text-white">Product</div>
+          <div class="mb-3 text-sm font-semibold text-navy-900 dark:text-white">Product</div>
           <ul class="space-y-2 text-sm text-ink dark:text-slate-400">
-            <li><a href="#calculator" class="hover:text-ember-500">Pricing</a></li>
-            <li><a href="#sender-id-preview" class="hover:text-ember-500">Sender ID</a></li>
-            <li><a href="#api-docs-preview" class="hover:text-ember-500">Developer API</a></li>
-            <li><a href="#faq" class="hover:text-ember-500">FAQ</a></li>
+            <li><a href="#calculator" class="hover:text-navy-900 dark:hover:text-white">Pricing</a></li>
+            <li><a href="#sender-id-preview" class="hover:text-navy-900 dark:hover:text-white">Sender ID</a></li>
+            <li><a href="#api-docs-preview" class="hover:text-navy-900 dark:hover:text-white">Developer API</a></li>
+            <li><a href="#faq" class="hover:text-navy-900 dark:hover:text-white">FAQ</a></li>
           </ul>
         </div>
         <div>
-          <div class="mb-3 text-sm font-extrabold text-navy-900 dark:text-white">Resources</div>
+          <div class="mb-3 text-sm font-semibold text-navy-900 dark:text-white">Resources</div>
           <ul class="space-y-2 text-sm text-ink dark:text-slate-400">
-            <li><a href="/docs/architecture" target="_blank" class="hover:text-ember-500">System documentation (PDF)</a></li>
-            <li><a href="/docs/terms" target="_blank" class="hover:text-ember-500">Terms &amp; policies (PDF)</a></li>
-            <li><a href="https://t.me/textorasmsbot" target="_blank" rel="noopener" class="hover:text-ember-500">Telegram bot</a></li>
-            <li><a href="https://wa.me/233201534816" target="_blank" rel="noopener" class="hover:text-ember-500">WhatsApp support</a></li>
+            <li><a href="/docs/architecture" target="_blank" class="hover:text-navy-900 dark:hover:text-white">System documentation (PDF)</a></li>
+            <li><a href="/docs/terms" target="_blank" class="hover:text-navy-900 dark:hover:text-white">Terms &amp; policies (PDF)</a></li>
+            <li><a href="https://t.me/textorasmsbot" target="_blank" rel="noopener" class="hover:text-navy-900 dark:hover:text-white">Telegram bot</a></li>
+            <li><a href="https://wa.me/233201534816" target="_blank" rel="noopener" class="hover:text-navy-900 dark:hover:text-white">WhatsApp support</a></li>
           </ul>
         </div>
       </div>
@@ -899,29 +910,30 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
        VIEW 2: SIGN IN & SIGN UP
        ========================================================================= -->
   <main id="view-auth" class="view-panel hidden">
-    <div class="min-h-[calc(100vh-68px)] lg:grid lg:grid-cols-2">
+    <div class="min-h-[calc(100vh-64px)] lg:grid lg:grid-cols-2">
 
     <!-- Brand panel (desktop) -->
-    <aside class="ks-navy-band relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col lg:justify-between">
+    <aside class="relative hidden flex-col justify-between border-r p-12 lg:flex" style="background:#0F0F12;border-color:#232327">
+      <div></div>
       <div>
-        <span class="ks-eyebrow !bg-white/10">Bulk SMS made simple</span>
-        <h2 class="mt-8 text-5xl font-black leading-[1.02] tracking-tight">Reach thousands<br><span class="text-ember-400">in seconds.</span></h2>
-        <p class="mt-5 max-w-md text-lg text-blue-100">Join businesses, schools and churches across Ghana keeping their people in the loop.</p>
+        <h2 class="max-w-md text-4xl font-bold leading-tight tracking-tight text-white">Bulk SMS for businesses, schools and churches in Ghana.</h2>
+        <dl class="mt-10 grid max-w-md grid-cols-3 border-y text-white" style="border-color:#27272A">
+          <div class="py-5 pr-4"><dt class="text-xs text-zinc-400">Per SMS</dt><dd class="mt-1 text-xl font-semibold">GH₵ 0.05</dd></div>
+          <div class="border-l py-5 px-4" style="border-color:#27272A"><dt class="text-xs text-zinc-400">Sender ID</dt><dd class="mt-1 text-xl font-semibold">Free</dd></div>
+          <div class="border-l py-5 pl-4" style="border-color:#27272A"><dt class="text-xs text-zinc-400">Top up</dt><dd class="mt-1 text-xl font-semibold">MoMo, card</dd></div>
+        </dl>
       </div>
-      <div class="relative h-56">
-        <div class="ks-chip ks-float absolute left-0 top-0 !bg-white !text-navy-900"><span class="ks-chip-dot bg-teal-500"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12l5 5L20 7"/></svg></span><div>10,000 SMS delivered<small>Just now</small></div></div>
-        <div class="ks-chip ks-float-delay absolute left-24 top-24 !bg-white !text-navy-900"><span class="ks-chip-dot bg-ember-500"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></span><div>Wallet topped up<small>GH₵ 100 via MoMo</small></div></div>
-      </div>
+      <p class="text-sm text-zinc-500">kebsend.com · 020 153 4816</p>
     </aside>
 
-    <div class="ks-hero-bg flex items-center justify-center px-4 py-10 sm:py-16">
+    <div class="flex items-center justify-center px-4 py-10 sm:py-16" style="background:var(--ks-bg)">
       <div class="ks-card w-full max-w-md p-7 sm:p-9">
 
         <!-- Sign in -->
         <div id="auth-panel-login" class="space-y-6">
           <div>
-            <img src="kebsend-icon.svg" alt="" class="mb-5 h-12 w-12" />
-            <h2 class="text-3xl font-black tracking-tight text-navy-900 dark:text-white">Welcome back</h2>
+            <img src="kebsend-icon.svg" alt="" class="mb-5 h-10 w-10 lg:hidden" />
+            <h2 class="text-2xl font-bold tracking-tight text-navy-900 dark:text-white">Welcome back</h2>
             <p class="mt-1.5 text-ink dark:text-slate-400">Sign in to send messages and manage your wallet.</p>
           </div>
 
@@ -934,27 +946,27 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
               <label for="auth-login-password" class="ks-label">Password</label>
               <div class="relative">
                 <input id="auth-login-password" type="password" autocomplete="current-password" required placeholder="Your password" class="ks-input pr-16">
-                <button type="button" class="ks-toggle-password absolute inset-y-0 right-3 my-auto h-8 rounded-lg px-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-white/5" data-target="auth-login-password">Show</button>
+                <button type="button" class="ks-toggle-password absolute inset-y-0 right-3 my-auto h-8 rounded-lg px-2 text-sm font-semibold text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white" data-target="auth-login-password">Show</button>
               </div>
             </div>
 
             <div id="auth-login-error" class="hidden rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm font-medium text-error"></div>
 
-            <button type="submit" class="ks-btn-primary btn-block h-12 rounded-xl text-base">Sign in</button>
+            <button type="submit" class="ks-btn-primary btn-block h-11 rounded-lg text-sm">Sign in</button>
           </form>
 
           <div class="border-t pt-5 text-center text-sm text-ink dark:text-slate-400" style="border-color:var(--ks-border)">
-            New to KebSEND? <button class="switch-auth-btn font-bold text-ember-600 hover:underline dark:text-ember-400" data-target="register">Create a free account</button>
+            New to KebSEND? <button class="switch-auth-btn font-semibold text-ember-600 hover:underline dark:text-ember-400" data-target="register">Create a free account</button>
             <span class="mx-1.5 opacity-40">·</span>
-            <button class="switch-auth-btn text-blue-600 hover:underline dark:text-blue-400" data-target="forgot">Forgot password?</button>
+            <button class="switch-auth-btn text-zinc-500 hover:underline dark:text-zinc-400" data-target="forgot">Forgot password?</button>
           </div>
         </div>
 
         <!-- Sign up -->
         <div id="auth-panel-register" class="hidden space-y-6">
           <div>
-            <img src="kebsend-icon.svg" alt="" class="mb-5 h-12 w-12" />
-            <h2 class="text-3xl font-black tracking-tight text-navy-900 dark:text-white">Create your account</h2>
+            <img src="kebsend-icon.svg" alt="" class="mb-5 h-10 w-10 lg:hidden" />
+            <h2 class="text-2xl font-bold tracking-tight text-navy-900 dark:text-white">Create your account</h2>
             <p class="mt-1.5 text-ink dark:text-slate-400">Create your account in seconds. Top up anytime with MoMo or card to send SMS.</p>
           </div>
 
@@ -975,26 +987,26 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
               <label for="auth-reg-password" class="ks-label">Password <span class="font-normal text-ink dark:text-slate-400">(at least 6 characters)</span></label>
               <div class="relative">
                 <input id="auth-reg-password" type="password" autocomplete="new-password" required minlength="6" placeholder="Create a password" class="ks-input pr-16">
-                <button type="button" class="ks-toggle-password absolute inset-y-0 right-3 my-auto h-8 rounded-lg px-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-white/5" data-target="auth-reg-password">Show</button>
+                <button type="button" class="ks-toggle-password absolute inset-y-0 right-3 my-auto h-8 rounded-lg px-2 text-sm font-semibold text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white" data-target="auth-reg-password">Show</button>
               </div>
             </div>
 
             <div id="auth-reg-error" class="hidden rounded-xl border border-error/30 bg-error/10 px-4 py-3 text-sm font-medium text-error"></div>
 
-            <button type="submit" class="ks-btn-primary btn-block h-12 rounded-xl text-base">Create free account</button>
+            <button type="submit" class="ks-btn-primary btn-block h-11 rounded-lg text-sm">Create free account</button>
             <p class="text-center text-xs text-ink dark:text-slate-500">By signing up you agree to our <a href="/docs/terms" target="_blank" class="underline hover:text-ember-500">terms</a>.</p>
           </form>
 
           <div class="border-t pt-5 text-center text-sm text-ink dark:text-slate-400" style="border-color:var(--ks-border)">
-            Already have an account? <button class="switch-auth-btn font-bold text-ember-600 hover:underline dark:text-ember-400" data-target="login">Sign in</button>
+            Already have an account? <button class="switch-auth-btn font-semibold text-ember-600 hover:underline dark:text-ember-400" data-target="login">Sign in</button>
           </div>
         </div>
 
         <!-- Forgot password -->
         <div id="auth-panel-forgot" class="hidden space-y-6">
           <div>
-            <img src="kebsend-icon.svg" alt="" class="mb-5 h-12 w-12" />
-            <h2 class="text-3xl font-black tracking-tight text-navy-900 dark:text-white">Reset password</h2>
+            <img src="kebsend-icon.svg" alt="" class="mb-5 h-10 w-10 lg:hidden" />
+            <h2 class="text-2xl font-bold tracking-tight text-navy-900 dark:text-white">Reset password</h2>
             <p class="mt-1.5 text-ink dark:text-slate-400">Enter your email and we'll send you a password reset link.</p>
           </div>
 
@@ -1006,19 +1018,19 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
 
             <div id="auth-forgot-msg" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
 
-            <button type="submit" class="ks-btn-primary btn-block h-12 rounded-xl text-base">Send reset link</button>
+            <button type="submit" class="ks-btn-primary btn-block h-11 rounded-lg text-sm">Send reset link</button>
           </form>
 
           <div class="border-t pt-5 text-center text-sm text-ink dark:text-slate-400" style="border-color:var(--ks-border)">
-            <button class="switch-auth-btn font-bold text-ember-600 hover:underline dark:text-ember-400" data-target="login">&larr; Back to sign in</button>
+            <button class="switch-auth-btn font-semibold text-ember-600 hover:underline dark:text-ember-400" data-target="login">&larr; Back to sign in</button>
           </div>
         </div>
 
         <!-- Email OTP Verification -->
         <div id="auth-panel-verify" class="hidden space-y-6">
           <div>
-            <img src="kebsend-icon.svg" alt="" class="mb-5 h-12 w-12" />
-            <h2 class="text-3xl font-black tracking-tight text-navy-900 dark:text-white">Verify your email</h2>
+            <img src="kebsend-icon.svg" alt="" class="mb-5 h-10 w-10 lg:hidden" />
+            <h2 class="text-2xl font-bold tracking-tight text-navy-900 dark:text-white">Verify your email</h2>
             <p class="mt-1.5 text-ink dark:text-slate-400">Enter the 6-digit confirmation code sent to <b id="verify-email-display" class="text-navy-900 dark:text-white">your email</b>.</p>
           </div>
 
@@ -1030,20 +1042,20 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
 
             <div id="auth-verify-msg" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
 
-            <button type="submit" class="ks-btn-primary btn-block h-12 rounded-xl text-base">Verify & Activate Account</button>
+            <button type="submit" class="ks-btn-primary btn-block h-11 rounded-lg text-sm">Verify & Activate Account</button>
           </form>
 
           <div class="flex items-center justify-between border-t pt-5 text-sm text-ink dark:text-slate-400" style="border-color:var(--ks-border)">
-            <button id="btn-resend-verification" type="button" class="font-medium text-blue-600 hover:underline dark:text-blue-400">Resend code</button>
-            <button class="switch-auth-btn font-bold text-ember-600 hover:underline dark:text-ember-400" data-target="login">&larr; Back to sign in</button>
+            <button id="btn-resend-verification" type="button" class="font-medium text-zinc-500 hover:underline dark:text-zinc-400">Resend code</button>
+            <button class="switch-auth-btn font-semibold text-ember-600 hover:underline dark:text-ember-400" data-target="login">&larr; Back to sign in</button>
           </div>
         </div>
 
         <!-- Reset password (from email link) -->
         <div id="auth-panel-reset" class="hidden space-y-6">
           <div>
-            <img src="kebsend-icon.svg" alt="" class="mb-5 h-12 w-12" />
-            <h2 class="text-3xl font-black tracking-tight text-navy-900 dark:text-white">New password</h2>
+            <img src="kebsend-icon.svg" alt="" class="mb-5 h-10 w-10 lg:hidden" />
+            <h2 class="text-2xl font-bold tracking-tight text-navy-900 dark:text-white">New password</h2>
             <p class="mt-1.5 text-ink dark:text-slate-400">Choose a new password for your account.</p>
           </div>
 
@@ -1059,11 +1071,11 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
 
             <div id="auth-reset-msg" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
 
-            <button type="submit" class="ks-btn-primary btn-block h-12 rounded-xl text-base">Update password</button>
+            <button type="submit" class="ks-btn-primary btn-block h-11 rounded-lg text-sm">Update password</button>
           </form>
 
           <div class="border-t pt-5 text-center text-sm text-ink dark:text-slate-400" style="border-color:var(--ks-border)">
-            <button class="switch-auth-btn font-bold text-ember-600 hover:underline dark:text-ember-400" data-target="login">&larr; Back to sign in</button>
+            <button class="switch-auth-btn font-semibold text-ember-600 hover:underline dark:text-ember-400" data-target="login">&larr; Back to sign in</button>
           </div>
         </div>
 
@@ -1076,107 +1088,122 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
   <!-- =========================================================================
        VIEW 3: DASHBOARD
        ========================================================================= -->
-  <main id="view-dashboard" class="view-panel hidden min-h-[calc(100vh-68px)] flex flex-col md:flex-row">
+  <main id="view-dashboard" class="view-panel hidden min-h-[calc(100vh-64px)] flex flex-col md:flex-row">
 
     <!-- Sidebar (desktop) -->
-    <aside class="dashboard-sidebar hidden shrink-0 flex-col gap-6 p-5 md:flex">
-      <div class="grid grid-cols-2 rounded-xl bg-cream-100 p-1 text-sm font-bold dark:bg-night-900" aria-label="Product">
-        <span class="rounded-lg bg-white px-3 py-2 text-center text-navy-900 shadow-soft dark:bg-night-800 dark:text-white" aria-current="page">SMS</span>
-        <a href="/email" class="rounded-lg px-3 py-2 text-center text-ink hover:text-navy-900 dark:text-slate-400 dark:hover:text-white">Email</a>
-      </div>
-      <nav class="space-y-1" aria-label="Dashboard">
-        <button class="sidebar-nav-item active w-full text-left" data-dash-tab="dash-overview">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-          Home &amp; wallet
-        </button>
-        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-sms-composer">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/></svg>
-          Send SMS
-        </button>
-        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-logs">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          Message history
-        </button>
-        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-sender-ids">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-          Sender IDs
-        </button>
-        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-api-keys">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
-          Developers
-        </button>
+    <aside class="dashboard-sidebar hidden shrink-0 flex-col px-3 py-4 md:flex">
+      <nav class="flex flex-col gap-0.5" aria-label="Dashboard">
+        <div class="ks-side-section !pt-1">SMS</div>
+        <button class="sidebar-nav-item active w-full text-left" data-dash-tab="dash-overview"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button>
+        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-sms-composer"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Send SMS</button>
+        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-logs"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Message history</button>
+        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-sender-ids"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>Sender IDs</button>
+        <div class="ks-side-section">Email</div>
+        <a href="/email" class="sidebar-nav-item w-full"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>KebSEND Email<span class="ml-auto text-navy-400 dark:text-slate-500"><svg class="!h-3.5 !w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
+        <div class="ks-side-section">Developers</div>
+        <button class="sidebar-nav-item w-full text-left" data-dash-tab="dash-api-keys"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3M17 6l3 3"/></svg>API keys</button>
       </nav>
 
-      <div class="mt-auto rounded-2xl bg-cream-100 p-4 dark:bg-night-900">
-        <div class="ks-stat-label">Wallet balance</div>
-        <div id="sidebar-balance" class="mt-1 text-2xl font-black text-navy-900 dark:text-white">0.00 Credits</div>
-        <button id="btn-sidebar-topup" class="ks-btn-primary btn-sm btn-block mt-3">+ Top up</button>
+      <div class="mt-auto rounded-xl border p-3.5" style="border-color:var(--ks-border);background:var(--ks-bg)">
+        <div class="text-xs text-ink dark:text-slate-400">SMS balance</div>
+        <div id="sidebar-balance" class="mt-0.5 text-xl font-semibold tracking-tight text-navy-900 dark:text-white">0.00 Credits</div>
+        <button id="btn-sidebar-topup" class="mt-2.5 text-[13px] font-semibold text-ember-600 hover:text-ember-700 dark:text-ember-400">Top up balance →</button>
       </div>
     </aside>
 
     <!-- Workspace -->
-    <div class="min-w-0 flex-1 space-y-6 px-4 pb-28 pt-5 sm:px-8 sm:pt-8 md:pb-10">
+    <div class="min-w-0 flex-1 space-y-5 px-4 pb-28 pt-5 sm:px-7 sm:pt-6 md:pb-10">
 
       <!-- Desktop top bar -->
-      <div class="hidden items-center justify-between gap-3 md:flex">
+      <div class="hidden items-end justify-between gap-3 md:flex">
         <div>
-          <h1 class="text-3xl font-black tracking-tight text-navy-900 dark:text-white">Hello, <span id="dash-greeting-name" class="text-ember-500">there</span></h1>
-          <div class="mt-0.5 max-w-xs truncate text-sm text-ink dark:text-slate-400"><span id="dash-user-email">user@example.com</span></div>
+          <h1 id="dash-page-title" class="text-[22px] font-semibold tracking-tight text-navy-900 dark:text-white">Overview</h1>
+          <div class="mt-0.5 max-w-md truncate text-[13px] text-ink dark:text-slate-400">Welcome back, <span id="dash-greeting-name">there</span> · <span id="dash-user-email">user@example.com</span></div>
         </div>
         <div class="flex items-center gap-2">
-          <button class="quick-nav-tab ks-btn-ghost btn-sm h-10" data-dash-tab="dash-sms-composer">Send SMS</button>
-          <button id="btn-dash-topup" class="ks-btn-primary btn-sm h-10">+ Top up</button>
+          <button id="btn-dash-topup" class="ks-btn-ghost btn-sm h-9 min-h-0 px-3.5">Top up</button>
+          <button class="quick-nav-tab ks-btn-primary btn-sm h-9 min-h-0 px-3.5" data-dash-tab="dash-sms-composer"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New message</button>
         </div>
       </div>
 
       <!-- TAB: HOME & WALLET -->
-      <div id="dash-overview" class="dash-workspace-tab space-y-5">
-        <div class="grid grid-cols-2 rounded-xl bg-cream-100 p-1 text-sm font-bold md:hidden dark:bg-night-900">
-          <span class="rounded-lg bg-white px-3 py-2 text-center text-navy-900 shadow-soft dark:bg-night-800 dark:text-white">SMS</span>
-          <a href="/email" class="rounded-lg px-3 py-2 text-center text-ink dark:text-slate-400">Email</a>
-        </div>
-
+      <div id="dash-overview" class="dash-workspace-tab space-y-4">
         <div class="md:hidden">
-          <div class="text-2xl font-black tracking-tight text-navy-900 dark:text-white">Hello, <span id="dash-mobile-greeting-name" class="text-ember-500">there</span></div>
-          <div class="mt-0.5 truncate text-sm text-ink dark:text-slate-400"><span id="dash-mobile-user-email">user@example.com</span></div>
+          <div class="text-xl font-semibold tracking-tight text-navy-900 dark:text-white">Welcome back, <span id="dash-mobile-greeting-name">there</span></div>
+          <div class="mt-0.5 truncate text-[13px] text-ink dark:text-slate-400"><span id="dash-mobile-user-email">user@example.com</span> · <a href="/email" class="font-semibold text-navy-900 underline dark:text-white">KebSEND Email</a></div>
         </div>
 
-        <!-- Wallet card -->
-        <div class="ks-gold-band relative overflow-hidden rounded-[2rem] p-6 sm:p-8">
-          <img src="illustrations/market-ama-phone.svg" alt="" class="pointer-events-none absolute -bottom-28 right-2 hidden w-[230px] sm:block lg:right-10" />
-          <div class="relative">
-            <div class="flex items-center gap-3">
-              <span class="text-sm font-bold uppercase tracking-[0.08em]">Your balance</span>
-              <span class="rounded-full bg-navy-950/10 px-3 py-1 text-xs font-bold">Prepaid</span>
-            </div>
-            <div id="card-balance" class="mt-3 text-5xl font-extrabold tracking-tight sm:text-7xl">0.00 <span class="text-lg font-bold">Credits</span></div>
-            <div class="mt-2 text-sm font-semibold">1 credit = 1 local SMS · GH₵ 0.05</div>
-            <div class="mt-6 grid grid-cols-2 gap-3 sm:flex">
-              <button id="btn-wallet-topup" class="btn h-12 rounded-full border-none bg-ember-500 px-6 font-bold text-white hover:bg-ember-600">+ Top up</button>
-              <button class="quick-nav-tab btn h-12 rounded-full border-none bg-navy-900 px-6 font-bold text-white hover:bg-navy-950" data-dash-tab="dash-sms-composer">Send SMS →</button>
-            </div>
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div class="dash-surface-card p-4 sm:px-5">
+            <div class="flex items-center justify-between"><span class="ks-stat-label">SMS balance</span><button id="btn-wallet-topup" class="text-[12.5px] font-semibold text-ember-600 dark:text-ember-400">Top up</button></div>
+            <div id="card-balance" class="ks-kpi-value">0.00 <span class="text-sm font-medium text-ink">Credits</span></div>
+            <div class="ks-kpi-sub">1 credit = 1 local SMS · GH₵ 0.05</div>
+          </div>
+          <div class="dash-surface-card p-4 sm:px-5">
+            <span class="ks-stat-label">SMS sent</span>
+            <div id="kpi-sent" class="ks-kpi-value">–</div>
+            <div id="kpi-sent-sub" class="ks-kpi-sub">Last 30 days</div>
+          </div>
+          <div class="dash-surface-card p-4 sm:px-5">
+            <span class="ks-stat-label">Credits used</span>
+            <div id="kpi-units" class="ks-kpi-value">–</div>
+            <div class="ks-kpi-sub">Long messages use 2+ credits each</div>
+          </div>
+          <div class="dash-surface-card p-4 sm:px-5">
+            <span class="ks-stat-label">Value sent</span>
+            <div id="kpi-spend" class="ks-kpi-value">–</div>
+            <div class="ks-kpi-sub">Credits used × GH₵ 0.05</div>
           </div>
         </div>
 
-        <!-- Quick stats -->
-        <div class="grid grid-cols-2 gap-4">
-          <button class="quick-nav-tab dash-surface-card ks-card-hover p-5 text-left" data-dash-tab="dash-sender-ids">
-            <div class="flex items-center justify-between">
-              <span class="ks-stat-label">Sender IDs</span>
-              <span class="grid h-9 w-9 place-items-center rounded-xl bg-teal-50 text-teal-600 dark:bg-teal-500/10 dark:text-teal-300"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></span>
+        <div class="grid gap-4 xl:grid-cols-12">
+          <!-- Chart -->
+          <section class="dash-surface-card min-w-0 p-4 sm:p-5 xl:col-span-8" aria-labelledby="dash-chart-title">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 id="dash-chart-title" class="text-[15px] font-semibold text-navy-900 dark:text-white">Messages sent</h2>
+                <p id="dash-chart-sub" class="text-[12.5px] text-ink dark:text-slate-400">SMS per day, last 30 days</p>
+              </div>
+              <div class="ks-seg" role="group" aria-label="Chart range">
+                <button type="button" data-range="7" aria-pressed="false">7d</button>
+                <button type="button" data-range="30" aria-pressed="true">30d</button>
+                <button type="button" data-range="90" aria-pressed="false">90d</button>
+              </div>
             </div>
-            <div id="card-sender-ids-count" class="mt-2 text-3xl font-black text-navy-900 dark:text-white">1</div>
-            <div class="mt-1 text-sm font-semibold text-ember-600 dark:text-ember-400">Manage →</div>
-          </button>
-          <button class="quick-nav-tab dash-surface-card ks-card-hover p-5 text-left" data-dash-tab="dash-api-keys">
-            <div class="flex items-center justify-between">
-              <span class="ks-stat-label">API keys</span>
-              <span class="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg></span>
+            <div id="dash-chart" class="relative mt-4 h-52"></div>
+          </section>
+
+          <!-- Sender IDs + account -->
+          <section class="dash-surface-card p-4 sm:p-5 xl:col-span-4" aria-labelledby="dash-ov-sid-title">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="dash-ov-sid-title" class="text-[15px] font-semibold text-navy-900 dark:text-white">Sender IDs</h2>
+                <p class="text-[12.5px] text-ink dark:text-slate-400">Free to request · approved by KebSEND</p>
+              </div>
+              <button class="quick-nav-tab text-[12.5px] font-semibold text-ember-600 dark:text-ember-400" data-dash-tab="dash-sender-ids">Request</button>
             </div>
-            <div id="card-api-keys-count" class="mt-2 text-3xl font-black text-navy-900 dark:text-white">0</div>
-            <div class="mt-1 text-sm font-semibold text-ember-600 dark:text-ember-400">Manage →</div>
-          </button>
+            <div id="dash-ov-sids" class="mt-3 divide-y" style="border-color:var(--ks-border)"><div class="py-3 text-sm text-ink">Loading…</div></div>
+            <div class="mt-3 grid grid-cols-2 gap-2 text-[12.5px]">
+              <button class="quick-nav-tab rounded-lg border px-3 py-2 text-left" style="border-color:var(--ks-border)" data-dash-tab="dash-sender-ids"><span class="text-ink dark:text-slate-400">Approved</span><br><span id="card-sender-ids-count" class="text-base font-semibold text-navy-900 dark:text-white">0</span></button>
+              <button class="quick-nav-tab rounded-lg border px-3 py-2 text-left" style="border-color:var(--ks-border)" data-dash-tab="dash-api-keys"><span class="text-ink dark:text-slate-400">API keys</span><br><span id="card-api-keys-count" class="text-base font-semibold text-navy-900 dark:text-white">0</span></button>
+            </div>
+          </section>
         </div>
+
+        <!-- Recent sends -->
+        <section class="dash-surface-card overflow-hidden" aria-labelledby="dash-ov-recent-title">
+          <div class="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+            <h2 id="dash-ov-recent-title" class="text-[15px] font-semibold text-navy-900 dark:text-white">Recent messages</h2>
+            <button class="quick-nav-tab text-[12.5px] font-semibold text-navy-900 hover:underline dark:text-white" data-dash-tab="dash-logs">View all</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="ks-table min-w-[640px]">
+              <thead><tr><th>Message</th><th>From</th><th class="!text-right">Recipients</th><th class="!text-right">Credits</th><th>Sent</th><th>Status</th></tr></thead>
+              <tbody id="dash-ov-recent"><tr><td colspan="6" class="py-6 text-center text-ink">No messages sent yet.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
 
         <!-- Bundles -->
         <div class="dash-surface-card p-5 sm:p-6">
@@ -1205,12 +1232,12 @@ echo curl_exec(<span class="text-teal-300">$ch</span>);</pre></div>
         <div class="dash-surface-card p-5 sm:p-6">
           <h3 class="font-extrabold text-navy-900 dark:text-white">Quick start</h3>
           <p class="mt-1 text-sm text-ink dark:text-slate-400">Send a POST request with your key in the <code class="rounded bg-cream-100 px-1.5 py-0.5 font-mono text-[13px] dark:bg-night-900">Authorization</code> header.</p>
-          <pre class="code-dark-box mt-4 overflow-x-auto !rounded-2xl p-4 text-[13px] leading-relaxed text-blue-200"><span class="text-teal-300">POST</span> /api/v1/send-sms
+          <pre class="code-dark-box mt-4 overflow-x-auto !rounded-xl p-4 text-[13px] leading-relaxed text-blue-200"><span class="text-teal-300">POST</span> /api/v1/send-sms
 Authorization: Bearer ksnd_live_...
 { "to": "233240001234", "message": "Hello!", "senderId": "MYSHOP" }</pre>
           <h4 class="mt-6 font-extrabold text-navy-900 dark:text-white">Sender IDs</h4>
           <p class="mt-1 text-sm text-ink dark:text-slate-400">Request a sender ID (free). It can be used once KebSEND approves it, and we text you when it's approved. You can have up to 3 waiting at once.</p>
-          <pre class="code-dark-box mt-4 overflow-x-auto !rounded-2xl p-4 text-[13px] leading-relaxed text-blue-200"><span class="text-teal-300">POST</span> /api/v1/sender-ids
+          <pre class="code-dark-box mt-4 overflow-x-auto !rounded-xl p-4 text-[13px] leading-relaxed text-blue-200"><span class="text-teal-300">POST</span> /api/v1/sender-ids
 Authorization: Bearer ksnd_live_...
 { "senderId": "MYSHOP", "purpose": "Order alerts" }
 
@@ -1248,7 +1275,7 @@ Authorization: Bearer ksnd_live_...
                 </div>
               </div>
 
-              <div id="contact-dropzone" class="group cursor-pointer rounded-2xl border-2 border-dashed border-navy-900/15 p-4 text-center transition-colors hover:border-ember-400 dark:border-white/15">
+              <div id="contact-dropzone" class="group cursor-pointer rounded-xl border-2 border-dashed border-navy-900/15 p-4 text-center transition-colors hover:border-ember-400 dark:border-white/15">
                 <input type="file" id="contact-file-input" accept=".csv,.txt,.tsv" class="hidden" />
                 <div class="flex flex-wrap items-center justify-center gap-2 text-sm text-ink dark:text-slate-300">
                   <svg class="h-5 w-5 text-ember-500 transition-transform group-hover:-translate-y-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
@@ -1274,7 +1301,7 @@ Authorization: Bearer ksnd_live_...
               <textarea id="dash-sms-message" rows="4" class="ks-textarea" placeholder="Type your message here..."></textarea>
             </div>
 
-            <div class="flex items-center justify-between gap-3 rounded-2xl bg-cream-100 px-4 py-3 dark:bg-night-900">
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-cream-100 px-4 py-3 dark:bg-night-900">
               <div>
                 <div class="ks-stat-label">Cost</div>
                 <span id="dash-sms-total-cost" class="text-xl font-black text-ember-500">0.00 Credits</span>
@@ -1282,7 +1309,7 @@ Authorization: Bearer ksnd_live_...
               <div id="dash-sms-charge-rate" class="text-right text-xs text-ink dark:text-slate-400">1 credit per part, per person</div>
             </div>
 
-            <button id="btn-dash-send-sms" class="ks-btn-primary btn-block h-14 rounded-2xl text-base">Send messages</button>
+            <button id="btn-dash-send-sms" class="ks-btn-primary btn-block h-14 rounded-xl text-base">Send messages</button>
           </div>
 
           <!-- Preview & results -->
@@ -1347,7 +1374,7 @@ Authorization: Bearer ksnd_live_...
             <p class="text-sm text-ink dark:text-slate-400">The name people see when your SMS arrives. 3 to 11 letters or numbers.</p>
           </div>
 
-          <div class="space-y-4 rounded-2xl bg-cream-100 p-5 dark:bg-night-900">
+          <div class="space-y-4 rounded-xl bg-cream-100 p-5 dark:bg-night-900">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="font-extrabold text-navy-900 dark:text-white">Request a new sender ID</div>
               <div class="rounded-full bg-ember-50 px-3 py-1 text-sm font-bold text-ember-700 dark:bg-ember-500/10 dark:text-ember-300">
@@ -1387,7 +1414,7 @@ Authorization: Bearer ksnd_live_...
 
           <div class="space-y-3">
             <div class="ks-stat-label">Request history</div>
-            <div class="overflow-x-auto rounded-2xl border" style="border-color:var(--ks-border)">
+            <div class="overflow-x-auto rounded-xl border" style="border-color:var(--ks-border)">
               <table class="table table-sm w-full text-sm text-navy-900 dark:text-slate-200">
                 <thead>
                   <tr class="text-ink dark:text-slate-400">
@@ -1440,10 +1467,10 @@ Authorization: Bearer ksnd_live_...
        MODAL: NEW API KEY
        ========================================================================= -->
   <dialog id="modal-generate-key" class="modal">
-    <div class="modal-box max-w-md rounded-3xl p-7">
+    <div class="modal-box max-w-md rounded-xl p-7">
       <form method="dialog"><button class="btn btn-circle btn-ghost btn-sm absolute right-4 top-4" aria-label="Close">✕</button></form>
       <div class="mb-2 flex items-center gap-3">
-        <div class="grid h-11 w-11 place-items-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
+        <div class="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300">
           <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
         </div>
         <div>
@@ -1472,11 +1499,11 @@ Authorization: Bearer ksnd_live_...
        MODAL: PAY AS YOU GO (a send that is short of credits; same on SMS and Email)
        ========================================================================= -->
   <dialog id="modal-payg" class="modal modal-bottom sm:modal-middle">
-    <div class="modal-box max-w-md rounded-t-3xl bg-white p-7 sm:rounded-3xl dark:bg-night-850">
+    <div class="modal-box max-w-md rounded-t-3xl bg-white p-7 sm:rounded-xl dark:bg-night-850">
       <form method="dialog"><button class="btn btn-circle btn-ghost btn-sm absolute right-4 top-4" aria-label="Close">✕</button></form>
       <h3 class="text-2xl font-black text-navy-900 dark:text-white">Pay for this send</h3>
       <p id="payg-summary" class="mt-1 text-sm text-ink dark:text-slate-400"></p>
-      <div class="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-cream-100 px-4 py-3 dark:bg-night-900">
+      <div class="mt-5 flex items-center justify-between gap-3 rounded-xl bg-cream-100 px-4 py-3 dark:bg-night-900">
         <div class="shrink-0">
           <div class="ks-stat-label">Pay now</div>
           <span id="payg-amount" class="whitespace-nowrap text-xl font-black text-ember-500"></span>
@@ -1497,7 +1524,7 @@ Authorization: Bearer ksnd_live_...
        MODAL: TOP UP
        ========================================================================= -->
   <dialog id="modal-topup" class="modal modal-bottom sm:modal-middle">
-    <div class="modal-box max-w-lg rounded-t-3xl p-7 sm:rounded-3xl">
+    <div class="modal-box max-w-lg rounded-t-3xl p-7 sm:rounded-xl">
       <form method="dialog"><button class="btn btn-circle btn-ghost btn-sm absolute right-4 top-4" aria-label="Close">✕</button></form>
       <h3 class="text-2xl font-black text-navy-900 dark:text-white">Top up your wallet</h3>
       <p class="mb-5 mt-1 text-sm text-ink dark:text-slate-400">Pay with Mobile Money or card through Paystack.</p>

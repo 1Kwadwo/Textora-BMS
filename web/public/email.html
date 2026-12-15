@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>KebSEND Email | Transactional email for Ghana</title>
   <meta name="description" content="Send account, payment and order emails from your own domain with KebSEND Email. One account and one wallet for SMS and email.">
-  <meta name="theme-color" content="#0F4D3A">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#09090B" media="(prefers-color-scheme: dark)">
   <meta name="robots" content="noindex">
   <script>
     (function () {
       try {
         var t = localStorage.getItem('kebsend_theme');
-        if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+        if (t !== 'dark' && t !== 'light') t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
       } catch (e) {}
     })();
   </script>
@@ -20,17 +22,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
 </head>
-<body class="min-h-screen bg-cream-50 dark:bg-night-950">
+<body class="min-h-screen">
 
   <!-- HEADER -->
-  <header class="sticky top-0 z-50 border-b border-navy-900/5 bg-cream-50/85 backdrop-blur-lg dark:border-white/5 dark:bg-night-950/85">
-    <div class="flex h-[68px] items-center justify-between gap-3 px-4 sm:px-6">
+  <header class="sticky top-0 z-50 border-b bg-white dark:bg-night-950" style="border-color:var(--ks-border)">
+    <div class="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
       <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label="KebSEND home">
         <img src="kebsend-icon.svg" alt="" class="h-9 w-9 sm:h-10 sm:w-10" />
         <div class="leading-none">
-          <div class="text-xl font-black tracking-tight sm:text-[22px]"><span class="text-navy-900 dark:text-white">Keb</span><span class="text-teal-500">SEND</span></div>
+          <div class="text-lg font-semibold tracking-tight sm:text-xl"><span class="text-navy-900 dark:text-white">Keb</span><span class="text-ember-500">SEND</span></div>
           <div class="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.25em] text-ink sm:block dark:text-slate-400">Email Services</div>
         </div>
       </a>
@@ -38,7 +40,7 @@
         <button id="em-theme" class="btn btn-circle btn-ghost btn-sm text-navy-900 dark:text-slate-200" title="Switch light / dark mode" aria-label="Switch light or dark mode">
           <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
-        <button data-goto="credits" class="hidden items-center gap-2 rounded-full bg-teal-50 px-3 py-1.5 text-sm font-bold text-teal-700 sm:flex dark:bg-teal-500/10 dark:text-teal-300" title="Email credits: transactional · marketing">
+        <button data-goto="credits" class="hidden items-center gap-2 rounded-lg border px-3 py-1.5 text-[13px] font-semibold text-navy-900 sm:flex dark:text-white" style="border-color:var(--ks-border)" title="Email credits: transactional · marketing">
           <span class="h-2 w-2 rounded-full bg-teal-500"></span><span id="em-head-balance">0 · 0 emails</span>
         </button>
         <button id="em-logout" class="btn btn-ghost btn-sm font-semibold text-ink dark:text-slate-300">Sign out</button>
@@ -46,15 +48,12 @@
     </div>
   </header>
 
-  <main class="flex min-h-[calc(100vh-68px)] flex-col md:flex-row">
+  <main class="flex min-h-[calc(100vh-64px)] flex-col md:flex-row">
 
     <!-- SIDEBAR -->
-    <aside class="dashboard-sidebar hidden shrink-0 flex-col gap-6 p-5 md:flex">
-      <div class="grid grid-cols-2 rounded-xl bg-cream-100 p-1 text-sm font-bold dark:bg-night-900" role="tablist" aria-label="Product">
-        <a href="/#dashboard" class="rounded-lg px-3 py-2 text-center text-ink hover:text-navy-900 dark:text-slate-400 dark:hover:text-white">SMS</a>
-        <span class="rounded-lg bg-white px-3 py-2 text-center text-navy-900 shadow-soft dark:bg-night-800 dark:text-white" aria-current="page">Email</span>
-      </div>
-      <nav class="space-y-1" aria-label="Email">
+    <aside class="dashboard-sidebar hidden shrink-0 flex-col px-3 py-4 md:flex">
+      <nav class="flex flex-col gap-0.5" aria-label="Email">
+        <div class="ks-side-section !pt-1">Email</div>
         <button class="sidebar-nav-item active w-full text-left" data-tab="overview">
           <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 13h4v7H4zM10 9h4v11h-4zM16 4h4v16h-4z"/></svg>
           Overview
@@ -87,17 +86,19 @@
           <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>
           SMTP
         </button>
+        <div class="ks-side-section">SMS</div>
+        <a href="/#dashboard" class="sidebar-nav-item w-full"><svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>SMS dashboard</a>
       </nav>
     </aside>
 
     <!-- WORKSPACE -->
-    <div class="min-w-0 flex-1 space-y-6 px-4 pb-16 pt-5 sm:px-8 sm:pt-8">
+    <div class="min-w-0 flex-1 space-y-5 px-4 pb-16 pt-5 sm:px-7 sm:pt-6">
 
       <!-- Mobile: product switch + section tabs -->
       <div class="space-y-3 md:hidden">
-        <div class="grid grid-cols-2 rounded-xl bg-cream-100 p-1 text-sm font-bold dark:bg-night-900">
-          <a href="/#dashboard" class="rounded-lg px-3 py-2 text-center text-ink dark:text-slate-400">SMS</a>
-          <span class="rounded-lg bg-white px-3 py-2 text-center text-navy-900 shadow-soft dark:bg-night-800 dark:text-white">Email</span>
+        <div class="grid grid-cols-2 rounded-lg border p-0.5 text-sm font-semibold" style="border-color:var(--ks-border);background:var(--ks-bg)">
+          <a href="/#dashboard" class="rounded-md px-3 py-1.5 text-center text-ink dark:text-slate-400">SMS</a>
+          <span class="rounded-md bg-white px-3 py-1.5 text-center text-navy-900 shadow-soft dark:bg-night-800 dark:text-white">Email</span>
         </div>
         <div class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" id="em-mobile-tabs">
           <button class="em-mtab" data-tab="overview">Overview</button>
@@ -111,10 +112,10 @@
         </div>
       </div>
 
-      <div id="em-disabled" class="hidden rounded-2xl border border-navy-900/10 bg-white p-4 text-sm text-navy-900 dark:border-white/10 dark:bg-night-900 dark:text-slate-200">
+      <div id="em-disabled" class="hidden rounded-xl border border-navy-900/10 bg-white p-4 text-sm text-navy-900 dark:border-white/10 dark:bg-night-900 dark:text-slate-200">
         <b>KebSEND Email is launching soon.</b> You can create your KebSEND address and templates now. Sending and custom domains switch on as soon as we finish connecting our email provider. Nothing is charged until then.
       </div>
-      <div id="em-paused" class="hidden rounded-2xl border border-ember-200 bg-ember-50 p-4 text-sm text-ember-800 dark:border-ember-500/30 dark:bg-ember-500/10 dark:text-ember-200"></div>
+      <div id="em-paused" class="hidden rounded-xl border border-ember-200 bg-ember-50 p-4 text-sm text-ember-800 dark:border-ember-500/30 dark:bg-ember-500/10 dark:text-ember-200"></div>
 
       <!-- ================= OVERVIEW ================= -->
       <section id="tab-overview" class="em-tab space-y-5">
@@ -237,7 +238,7 @@
               <h3 class="font-extrabold text-navy-900 dark:text-white">Preview</h3>
               <span class="text-xs text-ink dark:text-slate-400">How it looks in an inbox</span>
             </div>
-            <div class="overflow-hidden rounded-2xl border border-navy-900/10 bg-white dark:border-white/10">
+            <div class="overflow-hidden rounded-xl border border-navy-900/10 bg-white dark:border-white/10">
               <div class="space-y-1 border-b border-slate-100 px-4 py-3 text-[13px] text-slate-600">
                 <div><span class="font-semibold text-slate-900" id="pv-from">Your sender</span></div>
                 <div>to <span id="pv-to">recipient</span></div>
@@ -407,7 +408,7 @@
           </div>
           <button id="em-key-new" class="ks-btn-primary btn-sm h-10">+ New email key</button>
         </div>
-        <div id="em-key-reveal" class="hidden rounded-2xl border border-teal-200 bg-teal-50 p-4 dark:border-teal-500/30 dark:bg-teal-500/10">
+        <div id="em-key-reveal" class="hidden rounded-xl border border-teal-200 bg-teal-50 p-4 dark:border-teal-500/30 dark:bg-teal-500/10">
           <div class="text-sm font-bold text-teal-800 dark:text-teal-200">Copy your new key now. For your safety it is only shown in full once.</div>
           <div class="mt-2 flex items-center gap-2"><code id="em-key-value" class="em-code flex-1 truncate !text-sm"></code><button class="ks-btn-navy btn-sm" data-copy-target="em-key-value">Copy</button></div>
         </div>
@@ -429,7 +430,7 @@
               <button class="em-code-tab rounded-md px-3 py-1 text-ink dark:text-slate-400" data-lang="php">PHP</button>
             </div>
           </div>
-          <pre id="em-code" class="code-dark-box mt-4 overflow-x-auto !rounded-2xl p-4 text-[13px] leading-relaxed text-blue-200"></pre>
+          <pre id="em-code" class="code-dark-box mt-4 overflow-x-auto !rounded-xl p-4 text-[13px] leading-relaxed text-blue-200"></pre>
           <div class="mt-5 grid gap-4 text-sm md:grid-cols-2">
             <div>
               <h4 class="font-bold text-navy-900 dark:text-white">Endpoints</h4>
@@ -506,11 +507,11 @@
        MODAL: PAY AS YOU GO (a send that is short of credits; same on SMS and Email)
        ========================================================================= -->
   <dialog id="modal-payg" class="modal modal-bottom sm:modal-middle">
-    <div class="modal-box max-w-md rounded-t-3xl bg-white p-7 sm:rounded-3xl dark:bg-night-850">
+    <div class="modal-box max-w-md rounded-t-3xl bg-white p-7 sm:rounded-xl dark:bg-night-850">
       <form method="dialog"><button class="btn btn-circle btn-ghost btn-sm absolute right-4 top-4" aria-label="Close">✕</button></form>
       <h3 class="text-2xl font-black text-navy-900 dark:text-white">Pay for this send</h3>
       <p id="payg-summary" class="mt-1 text-sm text-ink dark:text-slate-400"></p>
-      <div class="mt-5 flex items-center justify-between gap-3 rounded-2xl bg-cream-100 px-4 py-3 dark:bg-night-900">
+      <div class="mt-5 flex items-center justify-between gap-3 rounded-xl bg-cream-100 px-4 py-3 dark:bg-night-900">
         <div class="shrink-0">
           <div class="ks-stat-label">Pay now</div>
           <span id="payg-amount" class="whitespace-nowrap text-xl font-black text-ember-500"></span>
@@ -527,7 +528,7 @@
     <form method="dialog" class="modal-backdrop"><button>close</button></form>
   </dialog>
 
-  <div id="em-toast" class="toast toast-top toast-end z-[60] hidden" role="status" aria-live="polite"><div id="em-toast-box" class="alert flex w-[22rem] max-w-[calc(100vw-2rem)] items-start whitespace-normal break-words gap-3 rounded-2xl border-0 bg-navy-900 p-4 text-left text-sm text-white shadow-chip"><span id="em-toast-icon" class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-xs font-black"></span><div class="min-w-0"><div id="em-toast-title" class="font-bold"></div><div id="em-toast-text" class="mt-0.5 text-white/80"></div></div></div></div>
+  <div id="em-toast" class="toast toast-top toast-end z-[60] hidden" role="status" aria-live="polite"><div id="em-toast-box" class="alert flex w-[22rem] max-w-[calc(100vw-2rem)] items-start whitespace-normal break-words gap-3 rounded-xl border-0 bg-navy-900 p-4 text-left text-sm text-white shadow-chip"><span id="em-toast-icon" class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/15 text-xs font-black"></span><div class="min-w-0"><div id="em-toast-title" class="font-bold"></div><div id="em-toast-text" class="mt-0.5 text-white/80"></div></div></div></div>
 
   <script src="payg.js?v=2"></script>
   <script src="email.js?v=5"></script>
