@@ -261,6 +261,13 @@
   flex-shrink: 0;
 }
 [data-theme="dark"] .ks-logo-card { border-color: transparent; }
+/* Graphite: quiet monochrome logo rows */
+.ks-logo-card { background: transparent; border-color: transparent; filter: grayscale(1); opacity: .6; transition: opacity .15s, filter .15s; }
+.ks-logo-card:hover { filter: none; opacity: 1; }
+[data-theme="dark"] .ks-logo-card { filter: grayscale(1) invert(1); opacity: .6; }
+[data-theme="dark"] .ks-logo-card:hover { opacity: .9; }
+#view-landing > section + section { border-top: 1px solid var(--ks-border); }
+.ks-aud-tab[aria-selected="true"] { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   .ks-marquee-track { animation: none; flex-wrap: wrap; justify-content: center; width: auto; }
   .ks-marquee .ks-dup { display: none; }

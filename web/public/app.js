@@ -1901,14 +1901,13 @@ async function loadPublicPlans() {
   ];
 
   container.innerHTML = plans.map(plan => `
-    <div class="ks-card relative flex flex-col p-5 sm:p-6 ${plan.popular ? '!border-2 !border-ember-500' : ''}">
-      ${plan.popular ? '<span class="absolute -top-3 left-5 rounded-full bg-ember-500 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">Most popular</span>' : ''}
-      <div class="text-xs font-bold uppercase tracking-wider text-ink dark:text-slate-400">${plan.tag}</div>
-      <div class="mt-1 text-3xl font-black text-navy-900 dark:text-white">GH₵ ${plan.priceGHS}</div>
-      <div class="mt-1 text-sm font-bold text-teal-600 dark:text-teal-400">${plan.credits.toLocaleString()} credits</div>
-      <p class="text-xs text-slate-500 mt-2">Instant top-up via Mobile Money or Card.</p>
+    <div class="ks-card relative flex flex-col p-5 ${plan.popular ? '!border-ember-500 ring-1 ring-ember-500' : ''}">
+      ${plan.popular ? '<span class="absolute -top-2.5 left-4 rounded-full bg-ember-500 px-2 py-0.5 text-[10px] font-semibold text-white dark:bg-ember-400 dark:text-night-950">Most picked</span>' : ''}
+      <div class="text-[13px] font-medium text-ink dark:text-slate-400">${plan.tag}</div>
+      <div class="mt-1.5 text-2xl font-semibold tracking-tight text-navy-900 dark:text-white">GH₵ ${plan.priceGHS.toLocaleString()}</div>
+      <div class="mt-0.5 text-sm text-ink dark:text-slate-400">${plan.credits.toLocaleString()} credits</div>
       <button class="cta-gate-register btn-block btn-sm mt-auto ${plan.popular ? 'ks-btn-primary' : 'ks-btn-ghost'}" style="margin-top:1.25rem">
-        Buy Credits
+        Buy credits
       </button>
     </div>
   `).join('');
@@ -2100,8 +2099,8 @@ async function loadEmailPricing() {
       if (!packs.length) continue;
       boxes[type].innerHTML = packs.map(p => `
         <div class="flex items-center justify-between gap-3 py-3">
-          <div><span class="text-lg font-black text-navy-900 dark:text-white">${n(p.emails)}</span> <span class="text-sm font-semibold text-ink dark:text-slate-400">emails</span>${p.popular ? ' <span class="ml-1 rounded-full bg-ember-500 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-white">Popular</span>' : ''}</div>
-          <div class="text-right"><div class="text-lg font-black text-navy-900 dark:text-white">GH₵ ${n(p.priceGHS)}</div><div class="text-xs text-ink dark:text-slate-400">GH₵ ${Number(p.perEmailGHS).toFixed(3)} each</div></div>
+          <div><span class="text-base font-semibold text-navy-900 dark:text-white">${n(p.emails)}</span> <span class="text-sm text-ink dark:text-slate-400">emails</span>${p.popular ? ' <span class="ml-1 rounded-full bg-ember-500 px-2 py-0.5 align-middle text-[10px] font-semibold text-white dark:bg-ember-400 dark:text-night-950">Most picked</span>' : ''}</div>
+          <div class="text-right"><div class="text-base font-semibold text-navy-900 dark:text-white">GH₵ ${n(p.priceGHS)}</div><div class="text-xs text-ink dark:text-slate-400">GH₵ ${Number(p.perEmailGHS).toFixed(3)} each</div></div>
         </div>`).join('');
     }
   } catch (e) { /* keep the prices already in the page */ }
